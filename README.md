@@ -18,6 +18,9 @@ Interactive plant simulator: flowsheet mass and energy balance from milling to f
 **[Plant Maintenance Digital Model](https://praful0007.github.io/maintenance-model/)**  
 Interactive simulator of a 10-machine plant: wear and random failures, preventive maintenance, a limited crew and lost output, calibrated to an 800-event maintenance log, with a high-cost risk score for each new work order. [Code and method](https://github.com/Praful0007/Praful0007.github.io/tree/main/maintenance-model)
 
+**[Racquet Buddy Digital Model](https://praful0007.github.io/racquet-buddy/)**  
+Interactive physics and sensor model of a smart racquet coach for tennis and badminton. It simulates the hit, estimates it from virtual sensor data, gives a coaching cue, and tests which hardware could meet the accuracy target. [Code and method](https://github.com/Praful0007/Praful0007.github.io/tree/main/racquet-buddy)
+
 **Graphite Purification Optimization**  
 Used statistical process control and Six Sigma methods to improve yield.
 

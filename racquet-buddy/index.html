@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racquet Buddy digital model</title>
+<meta name="claude:search" content="Interactive digital model of a smart racquet sensor for tennis and badminton. Place a hit on the strings, set grip and swing, and see the ball speed, what the sensor reads and the coaching cue. Also runs practice sessions, compares sensor hardware against accuracy targets, and tests sensor to video sync. Court-coloured page with a large racquet drawing.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10161b);--ink:light-dark(#14202a,#e9eef1);--ink2:light-dark(#54626d,#a5b1ba);--rule:light-dark(#d9dfe3,#2c3740);--soft:light-dark(#f1f4f5,#18212a);--court:light-dark(#1f5f99,#17466f);--on:#fff;--ball:#dbe64c;--read:light-dark(#d9480f,#ff8a4c);--mark:light-dark(#1f5f99,#6db1ec);--good:light-dark(#0b7a43,#4fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.badminton{--court:light-dark(#14694c,#0f4c38);--mark:light-dark(#14694c,#5cc7a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:750;font-stretch:90%}h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:19px;margin-bottom:8px}
+p{margin:8px 0;max-width:68ch}.s{color:var(--ink2);font-size:15px}
+button,select{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}select{font-size:16px;width:100%}
+:is(button,select,input,summary,a):focus-visible{outline:3px solid var(--read);outline-offset:2px}
+label{display:block;font-size:15px;margin-top:10px}label span{display:flex;justify-content:space-between;gap:8px}output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;min-height:32px;margin:0;accent-color:var(--mark)}
+.seg{display:flex;flex-wrap:wrap;border:0;padding:0;margin:0;gap:6px}.seg label{margin:0;position:relative}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg b{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid currentColor;font-weight:600}.seg input:checked+b{background:var(--ink);color:var(--bg);border-color:var(--ink)}.seg input:focus-visible+b{outline:3px solid var(--read);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scroll{overflow-x:auto}a{color:var(--mark)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}th{font-weight:600;color:var(--ink2)}:is(th,td):first-child{text-align:left}
+.plot{position:relative;height:190px}.plot svg{position:absolute;inset:0;width:100%;height:100%}.plot text{font-size:13px;fill:var(--ink2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="tennis">
+
+<style>
+.court{background:var(--court);color:var(--on);padding-bottom:0}.court .top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}.court p{margin-bottom:0}
+.court .seg input:checked+b{background:#fff;color:#14202a;border-color:#fff}
+#rq{display:block;width:100%;touch-action:pan-y;cursor:crosshair;margin-top:6px}#rq text{font:600 1.45px Archivo,sans-serif;fill:#fff}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;border-top:2px solid #fff;padding:14px 0 22px}.nums b{display:block;font:750 clamp(24px,3vw,36px)/1.1 Archivo,sans-serif;font-stretch:85%;white-space:nowrap}.nums span{font-size:15px}
+@media(max-width:640px){.nums{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}#rq text{font-size:1.9px}}
+</style>
+<section class="band court"><div class="in">
+<div class="top"><div><h1>Racquet Buddy digital model</h1><p>Drag the ball to where it hits the strings. The model works out the shot, then shows what the sensor would make of it. Brighter strings send the ball out faster.</p></div>
+<fieldset class="seg" aria-label="Sport"><label><input type="radio" name="sport" id="sp-tennis" value="tennis" checked><b>Tennis</b></label><label><input type="radio" name="sport" id="sp-badminton" value="badminton"><b>Badminton</b></label></fieldset></div>
+<svg id="rq" role="img" aria-label="Racquet with the true impact point and the point the sensor estimates"></svg>
+<div class="nums" id="nums"></div>
+</div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:320px minmax(0,1fr);gap:clamp(24px,4vw,56px)}@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+.cue{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:18px}.cue h2{margin-bottom:6px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}@media(max-width:1000px){.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="in lab">
+<div><h3>Your shot</h3>
+<div class="row"><button id="p-clean">Clean hit</button><button id="p-loose">Loose grip</button><button id="p-tip">Off the tip</button></div>
+<label><span>Stroke</span><select id="stroke"></select></label>
+<label><span>Racquet head speed <output id="o-V"></output></span><input type="range" id="V" min="8" max="60" step="1"></label>
+<label><span>Incoming ball speed <output id="o-vin"></output></span><input type="range" id="vin" min="0" max="40" step="1"></label>
+<label><span>Along the strings <output id="o-hx"></output></span><input type="range" id="hx" min="-15" max="15" step="0.5"></label>
+<label><span>Across the strings <output id="o-hy"></output></span><input type="range" id="hy" min="-11" max="11" step="0.5"></label>
+<label><span>Grip before the swing <output id="o-base"></output></span><input type="range" id="base" min="5" max="90" step="1"></label>
+<label><span>Grip at its peak <output id="o-peak"></output></span><input type="range" id="peak" min="10" max="150" step="1"></label>
+<label><span>Loosening just before contact <output id="o-loosen"></output></span><input type="range" id="loosen" min="0" max="70" step="5"></label>
+</div>
+<div><div class="cue"><p class="s">Coaching cue from the sensor data</p><h2 id="cue"></h2><p id="why"></p></div>
+<div class="pair"><div><h3>Racquet rotation</h3><div class="plot" id="pw"></div></div><div><h3>Grip force</h3><div class="plot" id="pf"></div></div></div>
+<p class="s" id="check"></p></div>
+</div></section>
+
+<style>
+.sess{background:var(--soft)}.sess .lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}@media(max-width:820px){.sess .lab{grid-template-columns:minmax(0,1fr)}}
+#bed{width:100%;max-height:360px;display:block}.plan{border-top:2px solid var(--ink);margin-top:14px;padding-top:12px}
+.bars div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 52px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.bars i{display:block;height:14px;background:var(--rule);border-radius:0 3px 3px 0}.bars i u{display:block;height:100%;background:var(--mark);border-radius:inherit}.bars b{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="band sess"><div class="in">
+<h2>A 40-shot practice session</h2>
+<p>Pick a simulated player. The coach sees sensor readings only, and has to find the habit built into the player.</p>
+<div class="row" style="margin:14px 0"><label style="margin:0;flex:0 1 300px"><span>Player habit</span><select id="player"></select></label><button id="again" style="align-self:end">Play another session</button></div>
+<div class="lab"><div><svg id="bed" role="img" aria-label="Where the sensor placed each of the 40 hits on the strings"></svg><p class="s">Dots are the sensor's estimates. The outline marks the centre zone.</p></div>
+<div><div class="bars" id="sbars"></div><div class="plan"><h3 id="fault"></h3><p id="drill"></p><p class="s" id="verdict"></p></div></div></div>
+</div></section>
+
+<style>
+.hw{display:grid;grid-template-columns:320px minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:18px}@media(max-width:820px){.hw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#bench table{font-size:13px}#bench :is(th,td){padding:7px 3px}#bench .s{font-size:13px}#bench .tk{display:none}}
+td.ok{color:var(--good);font-weight:700}tr.now td:first-child{font-weight:700}
+</style>
+<section class="band"><div class="in">
+<h2>Can the hardware meet the 90% target?</h2>
+<p>The team's user story asks the app to find impact points with at least 90% accuracy. Here a hit counts when the estimate lands within 3 cm.</p>
+<div class="hw"><div><h3>Sensor design</h3>
+<fieldset class="seg" aria-label="Mount position"><label><input type="radio" name="at" id="at-butt" value="butt" checked><b>Butt cap</b></label><label><input type="radio" name="at" id="at-throat" value="throat"><b>Throat</b></label></fieldset>
+<label><span>Rotation range</span><select id="gyro"><option value="2000">2,000°/s</option><option value="4000" selected>4,000°/s</option></select></label>
+<label><span>Shock range</span><select id="acc"><option value="16">16 g</option><option value="80">80 g</option><option value="200" selected>200 g</option><option value="400">400 g</option></select></label>
+<label><span>Sample rate</span><select id="fs"><option value="100">100 per second</option><option value="240">240 per second</option><option value="480">480 per second</option><option value="960" selected>960 per second</option></select></label>
+<label><span>Device weight <output id="o-mass"></output></span><input type="range" id="mass" min="5" max="40" step="1" value="20"></label>
+<p id="feel" class="s"></p></div>
+<div><h3>Hits placed within 3 cm</h3><div class="scroll" id="bench"></div><p class="s" id="benchnote"></p></div></div>
+</div></section>
+
+<style>.sync{background:var(--soft)}.sync .pair{margin-top:18px}.big{font:750 34px/1.1 Archivo,sans-serif;font-stretch:85%}</style>
+<section class="band sync"><div class="in">
+<h2>Sync and speed of feedback</h2>
+<div class="pair"><div><h3>Sensor to video offset per stroke</h3>
+<div class="pair" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><label><span>Time matching</span><select id="meth"><option value="arrival">When data arrives</option><option value="clock" selected>Shared clock</option><option value="match">Matched on contact</option></select></label>
+<label><span>Camera</span><select id="fps"><option value="30">30 frames/s</option><option value="60" selected>60 frames/s</option><option value="120">120 frames/s</option><option value="240">240 frames/s</option></select></label></div>
+<div class="plot" id="ph" style="height:220px;margin-top:10px"></div><p id="syn"></p></div>
+<div><h3>Time from contact to cue</h3><div class="bars" id="lat"></div><p id="latn"></p></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What this rests on</h2>
+<div class="pair" style="margin-top:14px"><div><h3>From published sources</h3>
+<p>The tennis bounce values are tuned to <a href="https://twu.tennis-warehouse.com/learning_center/freehandheld.php">Cross and Lindsey's tests</a>: about 0.5 at the throat, 0.4 at the centre and 0.1 to 0.2 at the tip. They also found no real difference between held and free racquets, so here a firmer grip does not add ball speed.</p>
+<p>Badminton racquet weight and swingweight follow <a href="https://www.nature.com/articles/s41598-023-37108-x">Towler and colleagues</a>. The 4,000°/s and 80 g sensor limits match <a href="https://www.st.com/en/mems-and-sensors/lsm6dsv80x.html">a current ST motion sensor</a>.</p></div>
+<div><h3>Assumed, to be replaced by tests</h3>
+<p>Grip force levels, hand stiffness, frame vibration, swing shape, sensor noise, coaching thresholds, wireless delays and the simulated players. Each racquet and sensor setup learns from 200 hits at known points, separate from the hits used for testing.</p>
+<p>Real results will be worse than these. The model has clean swings, no spin and no sensor slipping on the handle. Use it to rule designs out and to plan tests, not as proof of accuracy.</p></div></div>
+<p class="s" style="margin-top:28px">Model by Prafull Suresh Lokhande, extending a Rice University team product concept. <a href="https://github.com/Praful0007/Praful0007.github.io/tree/main/racquet-buddy">Code and method on GitHub</a></p>
+</div></section>
+
+<script src="engine.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{SPORTS}=RB,mph=v=>Math.round(v*2.237),pct=v=>Math.round(v*100)+'%',C=s=>`var(--${s})`;
+let sk='tennis',sp=SPORTS[sk],seed=7,shotSeed=11;
+const val=i=>+$(i).value,at=()=>document.querySelector('[name=at]:checked').value;
+const hw=()=>({gyro:val('gyro'),acc:val('acc'),fs:val('fs'),mass:val('mass')/1000,at:at(),cal:1});
+const fill=()=>{$('stroke').innerHTML=Object.entries(sp.strokes).map(([k,s])=>`<option value="${k}">${s[0]}</option>`).join('');$('hx').max=Math.floor(sp.head.a*100)-1;$('hx').min=-$('hx').max;$('hy').max=Math.floor(sp.head.b*100)-1;$('hy').min=-$('hy').max};
+const preset=()=>{const s=sp.strokes[$('stroke').value];$('V').value=s[1];$('vin').value=s[3]};
+const set=o=>{for(const k in o)$(k).value=o[k]};
+const clampHit=()=>{const x=val('hx')/100/(sp.head.a*.93),y=val('hy')/100/(sp.head.b*.93),r=Math.hypot(x,y);if(r>1){$('hx').value=val('hx')/r;$('hy').value=val('hy')/r}};
+const grip=()=>({base:val('base'),peak:Math.max(val('peak'),val('base')),lead:0,loosen:val('loosen')/100});
+
+/* Coaching rules, applied to sensor estimates */
+const W={centre:'the centre',tip:'near the tip',throat:'near the throat',side:'off to one side'};
+function coach(e){
+  const z=RB.zone(sp,e.x,e.y);
+  if(e.drop>.2)return['Hold your grip through contact',`Grip fell ${pct(e.drop)} in the last moments before contact. A loose hand lets the face turn as you meet the ${sp.ball}.`];
+  if(e.before>45)return['Relax your hand before the swing',`You were already squeezing at ${Math.round(e.before)} N well before contact. Start soft and tighten as you hit.`];
+  if(z==='tip')return[sk==='tennis'?'Let the ball come closer':'Meet the shuttle a little lower on the strings','Contact was near the tip, where the racquet has the least weight behind the hit.'];
+  if(z==='throat')return['Give yourself more room','Contact was near the throat, so you are crowding the '+sp.ball+'.'];
+  if(z==='side')return['Watch the '+sp.ball+' onto the strings','Contact was off to one side, which twists the racquet in your hand.'];
+  return['Good contact, repeat it','Centred hit with a steady grip.'];
+}
+let R;
+function draw(){
+  const g=grip(),hit={x:sp.head.x+val('hx')/100,y:val('hy')/100};
+  R=RB.shot(sp,$('stroke').value,val('V'),val('vin'),hit,g,hw(),RB.rng(shotSeed));const e=R.est;
+  set({});$('o-V').textContent=mph(val('V'))+' mph';$('o-vin').textContent=mph(val('vin'))+' mph';
+  $('o-hx').textContent=val('hx')?Math.abs(val('hx')).toFixed(1)+' cm to '+(val('hx')>0?'tip':'throat'):'Centre';$('o-hy').textContent=val('hy')?Math.abs(val('hy')).toFixed(1)+' cm off':'Centre';
+  $('o-base').textContent=g.base+' N';$('o-peak').textContent=g.peak+' N';$('o-loosen').textContent=val('loosen')+'%';$('o-mass').textContent=val('mass')+' g';
+  const err=Math.hypot(e.x-hit.x,e.y-hit.y)*100;
+  $('nums').innerHTML=[[mph(R.im.out)+' mph',(sk==='tennis'?'Ball':'Shuttle')+' speed off the strings'],[pct(Math.max(0,R.loss)),'Speed lost to where you hit it'],[mph(e.V)+' mph',`Head speed the sensor reads (true ${mph(val('V'))})`],[err.toFixed(1)+' cm','Sensor error on the impact point']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+  const c=coach(e);$('cue').textContent=c[0];$('why').textContent=c[1];
+  const over=[R.clip.swing&&'swing rotation',R.clip.twist&&'twist',R.clip.acc&&'shock'].filter(Boolean);
+  $('check').textContent=`Peak shock at the device ${Math.round(R.peakG)} g, swing ${Math.round(R.swingDps).toLocaleString('en-US')}°/s, twist ${Math.round(R.twistDps).toLocaleString('en-US')}°/s. `+(over.length?`Beyond this sensor's range: ${over.join(', ')}, so trust the reading less.`:'All within the sensor range.');
+  racquet(hit,e);traces();
+}
+function racquet(hit,e){
+  const nar=innerWidth<640,x0=nar?27:-3,w=nar?46:78,h=nar?33:34,H=sp.head,cx=H.x*100,a=H.a*100,b=H.b*100,B=R.B,L=sp.L*100;let m='';
+  const st=sk==='tennis'?1.5:1;
+  for(let x=-a;x<a;x+=st)for(let y=-b;y<b;y+=st){const X=(cx+x+st/2)/100,Y=(y+st/2)/100,q=RB.impact(sp,B,R.sw,X,Y).out/R.best.out;m+=`<rect x="${cx+x}" y="${y}" width="${st+.04}" height="${st+.04}" opacity="${Math.max(0,Math.min(.85,(q-.55)*1.9)).toFixed(2)}"/>`}
+  let s='';for(let x=-a+1.6;x<a;x+=1.7)s+=`M${cx+x} ${-b}V${b}`;for(let y=-b+1.2;y<b;y+=1.5)s+=`M${cx-a} ${y}H${cx+a}`;
+  const thin=sk==='badminton',fr=thin?1:2.3,neck=cx-a,gl=thin?17:20,gw=thin?2.4:3.6,dx=at()==='butt'?0:sp.throat*100;
+  const px=hit.x*100,py=hit.y*100,ex=e.x*100,ey=e.y*100,up=py<=ey?-1:1;
+  const lab=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle" style="paint-order:stroke;stroke:${C('court')};stroke-width:.7px">${t}</text>`;
+  $('rq').setAttribute('viewBox',`${x0} ${-h/2} ${w} ${h}`);
+  $('rq').innerHTML=`<defs><clipPath id="cp"><ellipse cx="${cx}" rx="${a}" ry="${b}"/></clipPath></defs>
+  <g stroke="#fff" stroke-width=".5" opacity=".28" fill="none"><path d="M-10 ${h/2-2.4}H90M${cx-a-14} -30V${h/2-2.4}"/></g>
+  <ellipse cx="${cx+1}" cy="1.6" rx="${a+1}" ry="${b+1}" fill="#000" opacity=".16"/>
+  <ellipse cx="${cx}" rx="${a}" ry="${b}" fill="#0003"/><g clip-path="url(#cp)"><g fill="#fff">${m}</g><path d="${s}" stroke="#14202a" stroke-width=".13" opacity=".5"/></g>
+  ${thin?`<path d="M${gl} 0H${neck}" stroke="#14202a" stroke-width="1.1"/>`:`<path d="M${gl-1} 0H${neck-9}" stroke="#14202a" stroke-width="3"/><path d="M${neck-10} -.7C${neck-5} -1 ${neck-1} -5 ${neck+3.6} ${-b*.69}M${neck-10} .7C${neck-5} 1 ${neck-1} 5 ${neck+3.6} ${b*.69}" stroke="#14202a" stroke-width="2.1" fill="none"/>`}
+  <ellipse cx="${cx}" rx="${a+fr/2}" ry="${b+fr/2}" fill="none" stroke="#14202a" stroke-width="${fr}"/><path d="M${cx-a*.7} ${-(b+fr*.8)*.74}A${a+fr*.7} ${b+fr*.7} 0 0 1 ${cx+a*.75} ${-(b+fr*.8)*.7}" fill="none" stroke="#fff" stroke-width=".25" opacity=".6"/>
+  <rect x="0" y="${-gw/2}" width="${gl}" height="${gw}" rx=".9" fill="#f4f1ea"/><path d="${Array.from({length:Math.floor(gl/2.2)},(_,i)=>`M${1.6+i*2.2} ${-gw/2}l1.3 ${gw}`).join('')}" stroke="#14202a" stroke-width=".18" opacity=".45"/>
+  <rect x="5" y="${-gw/2}" width="8" height="${gw}" fill="${C('ball')}" opacity=".75"/>
+  <rect x="${dx-1.3}" y="${-gw/2-.4}" width="3" height="${gw+.8}" rx=".8" fill="#14202a" stroke="${C('ball')}" stroke-width=".45"/>
+  ${nar?(dx?lab(dx+2,b*.0-4,'Sensor'):''):lab(Math.max(dx,2),-gw/2-1.6,'Sensor')+lab(9,gw/2+2.4,'Grip pads')}
+  <path d="M${px} ${py}L${ex} ${ey}" stroke="#ff5a1f" stroke-width=".3"/><circle cx="${px}" cy="${py}" r="${thin?1.6:2.6}" fill="${C('ball')}" stroke="#14202a" stroke-width=".3"/>${thin?'':`<path d="M${px-2} ${py-1.6}Q${px} ${py} ${px-2} ${py+1.6}M${px+2} ${py-1.6}Q${px} ${py} ${px+2} ${py+1.6}" stroke="#fff" stroke-width=".3" fill="none"/>`}
+  <circle cx="${ex}" cy="${ey}" r="1.7" fill="none" stroke="#ff5a1f" stroke-width=".55"/><path d="M${ex-2.5} ${ey}h5M${ex} ${ey-2.5}v5" stroke="#ff5a1f" stroke-width=".35"/>
+  <path d="M${ex} ${ey+2.4}L${ex} ${b+1.6}" stroke="#ff5a1f" stroke-width=".18"/>
+  ${lab(ex,h/2-.7,'Sensor estimate')}`;
+}
+function axes(el,x0,x1,y1,yl,fmt){const w=el.clientWidth,h=el.clientHeight,X=v=>46+(v-x0)/(x1-x0)*(w-58),Y=v=>10+(1-v/y1)*(h-38);let s='';for(const v of yl)s+=`<path d="M46 ${Y(v)}H${w-12}" stroke="${C('rule')}"/><text x="40" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;return{w,h,X,Y,s}}
+const line=(t,v,A)=>'M'+t.map((q,i)=>[q,v[i]]).filter(p=>p[0]>=-.2&&p[0]<=.08).map(p=>A.X(p[0]*1000).toFixed(1)+' '+A.Y(p[1]).toFixed(1)).join('L');
+function traces(){
+  const s=R.samples,lim=val('gyro'),k=57.3;
+  const top=Math.max(lim*1.15,R.swingDps*1.1),el=$('pw');let A=axes(el,-200,80,top,[0,lim/2,lim],v=>v.toLocaleString('en-US'));if(A.w<60)return;
+  const tru=[];for(let t=-.2;t<=0;t+=.002)tru.push([t,R.swingDps*Math.exp(-((t/Math.min(.09,2.2/val('V')))**2)/2)]);
+  const xl=A=>`<path d="M${A.X(0)} 10V${A.h-28}" stroke="${C('ink2')}" stroke-dasharray="3 3"/><text x="${A.X(0)}" y="${A.h-8}" text-anchor="middle">Contact</text><text x="${A.X(-200)}" y="${A.h-8}">0.2 s before</text>`;
+  el.innerHTML=`<svg role="img" aria-label="Racquet rotation before and after contact">${A.s}${xl(A)}<path d="M${tru.map(p=>A.X(p[0]*1000)+' '+A.Y(p[1])).join('L')}" fill="none" stroke="${C('ink2')}" stroke-dasharray="2 4" stroke-width="2"/><path d="${line(s.t,s.w.map(v=>Math.max(0,v*k)),A)}" fill="none" stroke="${C('mark')}" stroke-width="2.5"/><path d="M46 ${A.Y(lim)}H${A.w-12}" stroke="${C('read')}" stroke-width="1.5"/><text x="50" y="${A.Y(lim)+16}">Sensor limit, °/s</text></svg>`;
+  const f=$('pf'),mx=Math.max(80,Math.ceil(Math.max(...s.f)/40)*40);A=axes(f,-200,80,mx,[0,mx/2,mx],v=>v+' N');
+  f.innerHTML=`<svg role="img" aria-label="Grip force before and after contact">${A.s}${xl(A)}<path d="${line(s.t,s.f,A)}" fill="none" stroke="${C('mark')}" stroke-width="2.5"/></svg>`;
+}
+
+/* Practice session */
+const PL={loose:['Loosens before contact',[0,0],.24,{base:20,peak:60,lead:0,loosen:.45}],tip:['Hits towards the tip',[.55,0],.2,RB.calm],tense:['Squeezes the whole time',[0,0],.24,{base:62,peak:85,lead:0,loosen:0}],tired:['Slows down when tired',[0,0],.24,RB.calm],solid:['No clear fault',[0,0],.17,RB.calm]};
+const FIX={loose:['Grip loosens before contact','Drill: 3 sets of 10 slow swings, holding a light squeeze from forward swing to follow-through. Aim for a drop under 20%.'],tip:['Contact drifts towards the tip','Drill: 3 sets of 10 drop feeds, catching the ball position with your free hand first. Aim for half of hits in the centre zone.'],tense:['Grip is tight all the time','Drill: 5 minutes of rallying at half pace, resting your hand between shots. Aim for under 45 N before the swing.'],tired:['Swing speed fades late on','Drill: shorter blocks, 4 sets of 10 with a minute of rest. Stop the block when speed falls 8%.'],off:['Contact is scattered','Drill: 3 sets of 10 half-speed swings, watching contact. Aim for half of hits in the centre zone.'],solid:['Nothing stands out','Keep the same plan and add pace. Raise head speed 5% while keeping hits centred.']};
+$('player').innerHTML=Object.entries(PL).map(([k,p])=>`<option value="${k}">${p[0]}</option>`).join('');
+function session(){
+  const key=$('player').value,p=PL[key],u=RB.rng(seed*131+5),st=$('stroke').value,V=sp.strokes[st][1],E=[];
+  for(let i=0;i<40;i++){const g={...p[3],base:p[3].base*(1+.12*u.n()),loosen:Math.max(0,p[3].loosen*(1+.25*u.n()))};g.peak=Math.max(p[3].peak*(1+.1*u.n()),g.base);
+    E.push(RB.shot(sp,st,V*(1+.03*u.n())*(key==='tired'?1-.2*Math.max(0,i-12)/27:1),sp.strokes[st][3]*(1+.25*u.n()),RB.randomHit(sp,u,p[1],p[2]),g,hw(),u).est)}
+  const sh=f=>E.filter(f).length/40,av=a=>a.reduce((x,e)=>x+e.V,0)/a.length,z=n=>sh(e=>RB.zone(sp,e.x,e.y)===n);
+  const m={loose:sh(e=>e.drop>.2),tense:sh(e=>e.before>45),tip:z('tip'),tired:Math.max(0,1-av(E.slice(-10))/av(E.slice(0,10))),centre:z('centre')};
+  const sc={loose:m.loose/.35,tense:m.tense/.35,tip:m.tip/.4,tired:m.tired/.08,off:(1-m.centre-m.tip)/.65};
+  let top=Object.keys(sc).reduce((a,b)=>sc[b]>sc[a]?b:a);if(sc[top]<1)top='solid';
+  const H=sp.head,a=H.a*100,b=H.b*100;$('bed').setAttribute('viewBox',`${-a-3} ${-b-2} ${2*a+6} ${2*b+4}`);let s='';for(let x=-a+1.6;x<a;x+=1.7)s+=`M${x} ${-b}V${b}`;for(let y=-b+1.2;y<b;y+=1.5)s+=`M${-a} ${y}H${a}`;
+  $('bed').innerHTML=`<defs><clipPath id="c2"><ellipse rx="${a}" ry="${b}"/></clipPath></defs><ellipse rx="${a}" ry="${b}" fill="${C('court')}"/><path clip-path="url(#c2)" d="${s}" stroke="#fff" stroke-width=".12" opacity=".5"/><ellipse rx="${a+.6}" ry="${b+.6}" fill="none" stroke="${C('ink')}" stroke-width="1.2"/><ellipse rx="${a*.36}" ry="${b*.36}" fill="none" stroke="#fff" stroke-width=".3" stroke-dasharray=".9 .6"/>${E.map(e=>`<circle cx="${(e.x-H.x)*100}" cy="${e.y*100}" r=".75" fill="${C('ball')}" stroke="#14202a" stroke-width=".15"/>`).join('')}`;
+  $('sbars').innerHTML=[['Hits in the centre zone',m.centre],['Hits near the tip',m.tip],['Shots with a loosening grip',m.loose],['Shots gripped too tight early',m.tense],['Head speed lost by the end',m.tired]].map(r=>`<div><span>${r[0]}</span><i><u style="width:${r[1]*100}%"></u></i><b>${pct(r[1])}</b></div>`).join('');
+  $('fault').textContent=FIX[top][0];$('drill').textContent=FIX[top][1].replace('the ball',`the ${sp.ball}`);
+  $('verdict').textContent=top===key?'The coach found the habit built into this player.':`The coach missed it: this player's habit is "${p[0].toLowerCase()}". Try a sensor with more range below.`;
+}
+
+/* Hardware comparison, in slices to keep the page responsive */
+const HW=[['Basic motion sensor','2,000°/s, 16 g, 100/s',2000,16,100],['Same sensor, faster','2,000°/s, 16 g, 480/s',2000,16,480],['Sports motion sensor','4,000°/s, 80 g, 960/s',4000,80,960],['With added shock sensor','4,000°/s, 200 g, 960/s',4000,200,960]];
+let job=0;
+function bench(){
+  const id=++job,h=hw(),S=Object.entries(sp.strokes),rows=[['Your design','from the controls',h.gyro,h.acc,h.fs],...HW],res=rows.map(()=>[]);
+  const show=()=>{$('bench').innerHTML=`<table><thead><tr><th scope="col">${h.at==='butt'?'Butt cap':'Throat'} mount</th>${S.map(s=>`<th scope="col">${s[1][0]}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i?'':'now'}"><td>${r[0]}<br><span class="s">${r[1]}</span></td>${S.map((_,j)=>{const v=res[i][j];return v===undefined?'<td>...</td>':`<td class="${v>=.9?'ok':''}">${pct(v)}${v>=.9?'<span class="tk"> ✓</span>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`};
+  let i=0;show();
+  (function next(){if(id!==job)return;const r=Math.floor(i/S.length),j=i%S.length;if(r>=rows.length){const v=res[0],ok=S.filter((_,k)=>v[k]>=.9).map(s=>s[1][0].toLowerCase());
+      $('benchnote').textContent=`150 simulated hits per cell, spread across the strings. Always guessing the centre would score ${sk==='tennis'?15:31}%. ${ok.length?'Your design meets 90% for: '+ok.join(', ')+'.':'Your design does not reach 90% on any stroke.'} It records about ${(Math.round(.4*h.fs)*10).toLocaleString('en-US')} data points per swing (10 channels over 0.4 s), against the 1,000+ in the pitch.`;return}
+    const w=rows[r];res[r][j]=RB.bench(sk,S[j][0],S[j][1][1],{...h,gyro:w[2],acc:w[3],fs:w[4]},150,21).near;i++;show();setTimeout(next,0)})();
+}
+function feel(){const h=hw(),b=RB.body(sp,[[h.mass,h.at==='butt'?0:sp.throat]]);$('feel').textContent=`Adds ${pct(h.mass/sp.M)} to the racquet's weight and ${((b.Isw/sp.Isw-1)*100).toFixed(1)}% to its swingweight. Balance moves ${Math.abs((b.cm-sp.cm)*100).toFixed(1)} cm towards the ${b.cm<sp.cm?'handle':'head'}.`}
+
+function syncd(){
+  const f=val('fps'),r=RB.sync($('meth').value,f,4000,3),el=$('ph'),A0=60,bin=2.5,h=Array(A0/bin).fill(0);r.all.forEach(v=>{h[Math.min(h.length-1,Math.floor(v/bin))]++});
+  const mx=Math.max(...h)/4000,y1=Math.ceil(mx*10)/10,A=axes(el,0,A0,y1,[0,y1/2,y1],pct);if(A.w<60)return;
+  el.innerHTML=`<svg role="img" aria-label="Histogram of sync offset, 95% within ${r.p95.toFixed(0)} milliseconds">${A.s}${h.map((n,i)=>`<rect x="${A.X(i*bin)+1}" width="${Math.max(1,A.X(bin)-A.X(0)-2)}" y="${A.Y(n/4000)}" height="${A.Y(0)-A.Y(n/4000)}" fill="${C('mark')}"/>`).join('')}<path d="M${A.X(Math.min(60,r.p95))} 10V${A.h-28}" stroke="${C('read')}" stroke-width="2"/><text x="${A.X(Math.min(60,r.p95))+(r.p95>40?-6:6)}" y="22" text-anchor="${r.p95>40?'end':'start'}">95% within ${r.p95.toFixed(0)} ms</text>${[0,15,30,45,60].map(v=>`<text x="${A.X(v)}" y="${A.h-8}" text-anchor="middle">${v}${v===60?'+':''}${v?'':' ms'}</text>`).join('')}</svg>`;
+  const V=val('V');$('syn').textContent=`${r.in30>.995?'Nearly all':pct(r.in30)}${r.in30>.995?'':' of'} strokes are within the 30 ms shown in the deck. In 30 ms, a racquet at ${mph(V)} mph travels ${(V*.03*100).toFixed(0)} cm, so an overlay could still be far off. At this setup's 95% point it is ${(V*r.p95/10).toFixed(0)} cm.`;
+}
+const LAT=[['Sensor cue',[['Finish reading the hit',120],['Bluetooth',45],['Phone works out the cue',20],['Screen update',25]]],['Cue that needs cloud video',[['Finish the clip',500],['Upload',800],['Video analysis',600],['Reply and screen',80]]]];
+$('lat').innerHTML=LAT.map(([n,s])=>{const t=s.reduce((a,x)=>a+x[1],0);return `<h3 style="display:block;padding:0;margin:14px 0 2px">${n}: ${t.toLocaleString('en-US')} ms</h3>`+s.map(x=>`<div><span>${x[0]}</span><i><u style="width:${x[1]/8}%"></u></i><b>${x[1]}</b></div>`).join('')}).join('');
+$('latn').textContent='The 500 ms target is realistic for grip and swing cues worked out on the phone. Cues that wait for cloud video miss it, so they belong in the after-session review. These timings are estimates.';
+
+const all=()=>{draw();feel();session();bench();syncd()};let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{session();bench();syncd()},250)};
+const sport=()=>{sk=$('sp-badminton').checked?'badminton':'tennis';sp=SPORTS[sk];document.body.className=sk;fill();preset();clampHit();all()};
+fill();preset();set({hx:-1,hy:1.5,base:20,peak:62,loosen:45});
+for(const i of['V','vin','base','peak','loosen'])$(i).addEventListener('input',()=>{draw();if(i==='V')syncd()});
+for(const i of['hx','hy'])$(i).addEventListener('input',()=>{clampHit();draw()});
+$('stroke').addEventListener('change',()=>{preset();draw();session();syncd()});
+for(const i of['sp-tennis','sp-badminton'])$(i).addEventListener('change',sport);
+for(const i of['gyro','acc','fs','mass','at-butt','at-throat'])$(i).addEventListener('input',()=>{draw();feel();later()});
+$('player').addEventListener('change',session);$('again').addEventListener('click',()=>{seed++;session()});
+$('meth').addEventListener('change',syncd);$('fps').addEventListener('change',syncd);
+$('p-clean').addEventListener('click',()=>{set({hx:-1,hy:0,base:20,peak:62,loosen:0});draw()});
+$('p-loose').addEventListener('click',()=>{set({hx:-1,hy:1.5,base:20,peak:62,loosen:45});draw()});
+$('p-tip').addEventListener('click',()=>{set({hx:sk==='tennis'?11:7,hy:1,base:20,peak:62,loosen:0});clampHit();draw()});
+{let on=false;const mv=e=>{const s=$('rq'),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());set({hx:q.x-sp.head.x*100,hy:q.y});clampHit();draw()};
+$('rq').addEventListener('pointerdown',e=>{const s=$('rq'),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());if(q.x<(sp.head.x-sp.head.a)*100-2)return;on=true;s.setPointerCapture(e.pointerId);mv(e)});$('rq').addEventListener('pointermove',e=>on&&mv(e));for(const n of['pointerup','pointercancel'])$('rq').addEventListener(n,()=>on=false);$('rq').addEventListener('touchmove',e=>on&&e.preventDefault(),{passive:false})}
+let rw=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==rw){rw=innerWidth;draw();syncd()}});ro.observe(document.body);
+all();document.fonts?.ready.then(()=>{draw();syncd()});
+/* Keep the viewer's settings when the page updates */
+const ids=['stroke','V','vin','hx','hy','base','peak','loosen','gyro','acc','fs','mass','player','meth','fps'],hot=self.claude?.hot;
+hot?.snapshot?.(()=>({sk,at:at(),v:ids.map(i=>$(i).value)}));
+hot?.ready?.(d=>{if(!d?.v)return;$('sp-'+d.sk).checked=true;$('at-'+d.at).checked=true;sport();ids.forEach((i,k)=>$(i).value=d.v[k]);all()});
+}
+</script>
+</body></html>
