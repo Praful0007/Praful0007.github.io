@@ -1,0 +1,330 @@
+{
+  "seeds": 100,
+  "baseline": {
+    "events": 800.87,
+    "maint_cost": 394514.147,
+    "lost_h": 1572.654,
+    "output": 0.821,
+    "wait_h": 467.512,
+    "total_cost": 1180841.075,
+    "lost_by": {
+      "Lathe": 205.2,
+      "Press": 327.1,
+      "CNC": 331.8,
+      "Compressed air": 154.0,
+      "Packaging conveyor": 275.3,
+      "Assembly conveyor": 279.3
+    }
+  },
+  "cases": [
+    {
+      "case": "No preventive maintenance",
+      "policy": {
+        "pm_interval_h": 0
+      },
+      "events": 685.82,
+      "maint_cost": 386295.795,
+      "lost_h": 1620.355,
+      "output": 0.816,
+      "wait_h": 600.226,
+      "total_cost": 1196473.415,
+      "saving": {
+        "mean": -15632.3,
+        "lo": -27029.7,
+        "hi": -4234.9
+      },
+      "lost_h_saved": {
+        "mean": -47.7,
+        "lo": -63.9,
+        "hi": -31.5
+      }
+    },
+    {
+      "case": "PM every 200 h",
+      "policy": {
+        "pm_interval_h": 200
+      },
+      "events": 949.92,
+      "maint_cost": 427993.272,
+      "lost_h": 1634.443,
+      "output": 0.814,
+      "wait_h": 381.198,
+      "total_cost": 1245214.94,
+      "saving": {
+        "mean": -64373.9,
+        "lo": -76164.6,
+        "hi": -52583.1
+      },
+      "lost_h_saved": {
+        "mean": -61.8,
+        "lo": -78.3,
+        "hi": -45.3
+      }
+    },
+    {
+      "case": "PM every 300 h",
+      "policy": {
+        "pm_interval_h": 300
+      },
+      "events": 846.6,
+      "maint_cost": 403814.106,
+      "lost_h": 1584.757,
+      "output": 0.82,
+      "wait_h": 436.422,
+      "total_cost": 1196192.667,
+      "saving": {
+        "mean": -15351.6,
+        "lo": -25478.9,
+        "hi": -5224.3
+      },
+      "lost_h_saved": {
+        "mean": -12.1,
+        "lo": -26.0,
+        "hi": 1.8
+      }
+    },
+    {
+      "case": "PM every 500 h",
+      "policy": {
+        "pm_interval_h": 500
+      },
+      "events": 780.27,
+      "maint_cost": 394217.893,
+      "lost_h": 1575.717,
+      "output": 0.821,
+      "wait_h": 496.193,
+      "total_cost": 1182076.144,
+      "saving": {
+        "mean": -1235.1,
+        "lo": -11957.5,
+        "hi": 9487.3
+      },
+      "lost_h_saved": {
+        "mean": -3.1,
+        "lo": -18.0,
+        "hi": 11.9
+      }
+    },
+    {
+      "case": "PM every 600 h",
+      "policy": {
+        "pm_interval_h": 600
+      },
+      "events": 765.11,
+      "maint_cost": 393598.978,
+      "lost_h": 1591.374,
+      "output": 0.819,
+      "wait_h": 511.467,
+      "total_cost": 1189286.163,
+      "saving": {
+        "mean": -8445.1,
+        "lo": -19324.5,
+        "hi": 2434.3
+      },
+      "lost_h_saved": {
+        "mean": -18.7,
+        "lo": -34.1,
+        "hi": -3.3
+      }
+    },
+    {
+      "case": "No inspections",
+      "policy": {
+        "inspection_interval_h": 0
+      },
+      "events": 675.03,
+      "maint_cost": 363143.167,
+      "lost_h": 1499.813,
+      "output": 0.829,
+      "wait_h": 507.088,
+      "total_cost": 1113049.816,
+      "saving": {
+        "mean": 67791.3,
+        "lo": 55927.9,
+        "hi": 79654.6
+      },
+      "lost_h_saved": {
+        "mean": 72.8,
+        "lo": 56.5,
+        "hi": 89.2
+      }
+    },
+    {
+      "case": "Inspections every 275 h",
+      "policy": {
+        "inspection_interval_h": 275
+      },
+      "events": 928.9,
+      "maint_cost": 429902.305,
+      "lost_h": 1652.996,
+      "output": 0.812,
+      "wait_h": 433.21,
+      "total_cost": 1256400.391,
+      "saving": {
+        "mean": -75559.3,
+        "lo": -86173.0,
+        "hi": -64945.6
+      },
+      "lost_h_saved": {
+        "mean": -80.3,
+        "lo": -95.5,
+        "hi": -65.2
+      }
+    },
+    {
+      "case": "1 technician on duty",
+      "policy": {
+        "technicians": 1
+      },
+      "events": 798.11,
+      "maint_cost": 393514.13,
+      "lost_h": 1848.625,
+      "output": 0.79,
+      "wait_h": 1163.361,
+      "total_cost": 1317826.817,
+      "saving": {
+        "mean": -136985.7,
+        "lo": -145107.0,
+        "hi": -128864.4
+      },
+      "lost_h_saved": {
+        "mean": -276.0,
+        "lo": -288.8,
+        "hi": -263.2
+      }
+    },
+    {
+      "case": "3 technicians on duty",
+      "policy": {
+        "technicians": 3
+      },
+      "events": 801.47,
+      "maint_cost": 394441.128,
+      "lost_h": 1557.186,
+      "output": 0.823,
+      "wait_h": 425.896,
+      "total_cost": 1173034.367,
+      "saving": {
+        "mean": 7806.7,
+        "lo": 5887.1,
+        "hi": 9726.3
+      },
+      "lost_h_saved": {
+        "mean": 15.5,
+        "lo": 12.8,
+        "hi": 18.2
+      }
+    },
+    {
+      "case": "First-come dispatch",
+      "policy": {
+        "dispatch": "fifo"
+      },
+      "events": 800.85,
+      "maint_cost": 394447.309,
+      "lost_h": 1572.62,
+      "output": 0.821,
+      "wait_h": 467.208,
+      "total_cost": 1180757.347,
+      "saving": {
+        "mean": 83.7,
+        "lo": -436.7,
+        "hi": 604.2
+      },
+      "lost_h_saved": {
+        "mean": 0.0,
+        "lo": -0.7,
+        "hi": 0.8
+      }
+    },
+    {
+      "case": "1 technician, first-come dispatch",
+      "policy": {
+        "technicians": 1,
+        "dispatch": "fifo"
+      },
+      "events": 796.92,
+      "maint_cost": 392919.407,
+      "lost_h": 1863.348,
+      "output": 0.788,
+      "wait_h": 1169.972,
+      "total_cost": 1324593.157,
+      "saving": {
+        "mean": -143752.1,
+        "lo": -152006.4,
+        "hi": -135497.8
+      },
+      "lost_h_saved": {
+        "mean": -290.7,
+        "lo": -303.8,
+        "hi": -277.5
+      }
+    }
+  ],
+  "pm_length": [
+    {
+      "pm_ratio": 0.3,
+      "best_interval_h": 200,
+      "cost": {
+        "150": 1076471,
+        "200": 1050022,
+        "250": 1056709,
+        "300": 1064111,
+        "350": 1077147,
+        "400": 1094724,
+        "500": 1102204,
+        "600": 1132214,
+        "800": 1144950,
+        "1000": 1162626
+      }
+    },
+    {
+      "pm_ratio": 0.45,
+      "best_interval_h": 350,
+      "cost": {
+        "150": 1205819,
+        "200": 1143494,
+        "250": 1135787,
+        "300": 1130540,
+        "350": 1130298,
+        "400": 1139422,
+        "500": 1141115,
+        "600": 1163288,
+        "800": 1169068,
+        "1000": 1181995
+      }
+    },
+    {
+      "pm_ratio": 0.6,
+      "best_interval_h": 500,
+      "cost": {
+        "150": 1336699,
+        "200": 1240687,
+        "250": 1213298,
+        "300": 1197965,
+        "350": 1183606,
+        "400": 1184514,
+        "500": 1177299,
+        "600": 1189624,
+        "800": 1192543,
+        "1000": 1204957
+      }
+    },
+    {
+      "pm_ratio": 0.75,
+      "best_interval_h": 500,
+      "cost": {
+        "150": 1463971,
+        "200": 1337306,
+        "250": 1290682,
+        "300": 1258182,
+        "350": 1236229,
+        "400": 1228735,
+        "500": 1214576,
+        "600": 1221601,
+        "800": 1214911,
+        "1000": 1219210
+      }
+    }
+  ]
+}

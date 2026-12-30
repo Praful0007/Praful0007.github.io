@@ -1,0 +1,171 @@
+{
+  "horizon_h": 8784,
+  "causes": [
+    "Bearing",
+    "Electrical",
+    "Hydraulic",
+    "Overload",
+    "Sensor"
+  ],
+  "beta": [
+    2.5,
+    1.3,
+    2.0,
+    1.0,
+    1.0
+  ],
+  "eta_base_h": [
+    694.0,
+    691.8,
+    623.6,
+    1020.2,
+    1208.8
+  ],
+  "assets": [
+    {
+      "id": "EQ_01",
+      "type": "Press",
+      "dept": "Machining",
+      "stage": "Press",
+      "cap": 0.6
+    },
+    {
+      "id": "EQ_02",
+      "type": "Press",
+      "dept": "Machining",
+      "stage": "Press",
+      "cap": 0.6
+    },
+    {
+      "id": "EQ_03",
+      "type": "Lathe",
+      "dept": "Machining",
+      "stage": "Lathe",
+      "cap": 0.6
+    },
+    {
+      "id": "EQ_04",
+      "type": "Lathe",
+      "dept": "Machining",
+      "stage": "Lathe",
+      "cap": 0.6
+    },
+    {
+      "id": "EQ_05",
+      "type": "CNC",
+      "dept": "Machining",
+      "stage": "CNC",
+      "cap": 0.55
+    },
+    {
+      "id": "EQ_06",
+      "type": "CNC",
+      "dept": "Machining",
+      "stage": "CNC",
+      "cap": 0.55
+    },
+    {
+      "id": "EQ_07",
+      "type": "Conveyor",
+      "dept": "Assembly",
+      "stage": "Assembly conveyor",
+      "cap": 1.0
+    },
+    {
+      "id": "EQ_08",
+      "type": "Conveyor",
+      "dept": "Packaging",
+      "stage": "Packaging conveyor",
+      "cap": 1.0
+    },
+    {
+      "id": "EQ_09",
+      "type": "Compressor",
+      "dept": "Assembly",
+      "stage": "Compressed air",
+      "cap": 0.7
+    },
+    {
+      "id": "EQ_10",
+      "type": "Compressor",
+      "dept": "Packaging",
+      "stage": "Compressed air",
+      "cap": 0.7
+    }
+  ],
+  "cause_weight": {
+    "Press": [
+      1.0,
+      0.8,
+      2.0,
+      1.5,
+      0.7
+    ],
+    "Lathe": [
+      1.4,
+      1.0,
+      0.8,
+      1.0,
+      1.0
+    ],
+    "CNC": [
+      1.0,
+      1.5,
+      0.7,
+      0.8,
+      1.6
+    ],
+    "Conveyor": [
+      1.5,
+      0.8,
+      0.2,
+      1.6,
+      1.0
+    ],
+    "Compressor": [
+      1.2,
+      1.0,
+      1.3,
+      0.6,
+      0.8
+    ]
+  },
+  "repair": {
+    "corrective_mean_h": 4.851,
+    "pm_ratio": 0.6,
+    "inspection_ratio": 0.35,
+    "planned_fix_ratio": 0.5,
+    "cv": 0.7,
+    "cause_factor": [
+      1.35,
+      0.9,
+      1.15,
+      1.2,
+      0.5
+    ],
+    "type_factor": {
+      "Press": 1.2,
+      "Lathe": 0.9,
+      "CNC": 1.1,
+      "Conveyor": 0.8,
+      "Compressor": 1.0
+    }
+  },
+  "pf_window_h": 120,
+  "detect_prob": 0.6,
+  "diagnosis_accuracy": 0.85,
+  "dispatch_max_h": 2,
+  "cost": {
+    "callout": 100,
+    "rate_min": 60,
+    "rate_max": 140
+  },
+  "policy": {
+    "pm_interval_h": 400,
+    "inspection_interval_h": 550,
+    "technicians": 2,
+    "pm_effectiveness": 0.7,
+    "dispatch": "criticality",
+    "lost_rate_usd_h": 500
+  }
+}

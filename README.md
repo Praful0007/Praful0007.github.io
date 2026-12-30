@@ -14,6 +14,9 @@ I believe in aligning technology with sustainability through thoughtful design, 
 [Synthetic Graphite Anode Plant Digital Model](https://praful0007.github.io/anode-plant/)
 Interactive plant simulator: flowsheet mass and energy balance from milling to finished anode, a pusher furnace carbonization model with binder volatile release, and a 2D electrical and thermal model of Acheson graphitization.
 
+[Plant Maintenance Digital Model](https://praful0007.github.io/maintenance-model/)
+Interactive simulator of a 10-machine plant: wear and random failures, preventive maintenance, a limited crew and lost output, calibrated to an 800-event maintenance log, with a high-cost risk score for each new work order. [Code and method](https://github.com/Praful0007/Praful0007.github.io/tree/main/maintenance-model)
+
 Graphite Purification Optimization
 Improved yield by 8% using statistical process control and Six Sigma methods.
 

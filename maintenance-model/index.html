@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant Maintenance Digital Model</title>
+<meta name="description" content="Interactive maintenance simulator for a 10-machine plant, calibrated to an 800-event maintenance log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f3,#15181b);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#1c2226,#eceae6);--ink2:light-dark(#5d6468,#a3a9ad);
+--line:light-dark(#e0ddd8,#31373c);--grid:light-dark(#ebe8e3,#2a2f34);
+--heat:light-dark(#f47230,#e76624);--mass:light-dark(#257de0,#338ced);--warn:light-dark(#b45309,#f5a524);--crit:light-dark(#c0262d,#f26b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4vw,46px);text-wrap:balance}
+h2{font-size:24px;margin-bottom:10px}
+h3{font-size:18px;margin:18px 0 6px;color:var(--ink2);font-weight:500}
+.sub{color:var(--ink2);max-width:75ch;margin:8px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:600 clamp(22px,2.2vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.kpi span{color:var(--ink2);font-size:14px}.kpi em{font-style:normal;font-size:13px;display:block;color:var(--ink2)}
+
+:root{--good:light-dark(#15803d,#4ade80);--band:light-dark(#257de026,#338ced33)}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;background:var(--panel)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a{color:var(--mass)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--mass);outline-offset:2px}
+.view[hidden]{display:none}
+.card+.card,.gap{margin-top:16px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.head h2{margin:0}
+.play{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost,select{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.line{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.stage{position:relative}
+.stage:not(:last-child)::after{content:"";position:absolute;right:-19px;top:56%;border:8px solid transparent;border-left:10px solid var(--ink2);transform:translateY(-50%)}
+.stage h3,.air h3{margin:0 0 6px;font-size:17px}
+.mc{border:1px solid var(--line);border-left:5px solid var(--good);border-radius:8px;background:var(--bg);padding:8px 10px;min-height:76px}
+.mc+.mc{margin-top:8px}
+.mc b{font:600 18px/1.1 "Barlow Condensed",sans-serif}
+.mc span{display:block;font-size:14px;line-height:1.3}
+.mc small{display:block;font-size:13px;line-height:1.3;color:var(--ink2);min-height:17px}
+.mc.wait{border-left-color:var(--crit)}.mc.fix{border-left-color:var(--warn)}.mc.plan{border-left-color:var(--mass)}
+.air{border-top:1px dashed var(--ink2);margin-top:18px;padding-top:12px}
+.air .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.air .mc+.mc{margin-top:0}
+@media(max-width:1000px){.line{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stage::after{display:none}}
+@media(max-width:420px){.line{grid-template-columns:minmax(0,1fr)}}
+.now{display:flex;flex-wrap:wrap;gap:4px 24px;margin:14px 0 4px;font-size:15px;color:var(--ink2)}
+.now b{color:var(--ink);font-variant-numeric:tabular-nums}
+#scrub{width:100%;min-height:32px;margin:0;accent-color:var(--mass)}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.ctl label{display:block;font-size:15px;padding:8px 0 0}
+.ctl label span{display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input{width:100%;min-height:32px;margin:0;accent-color:var(--mass)}
+.fig{position:relative;height:300px}.fig.yr{height:96px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:13px Barlow,sans-serif;fill:var(--ink2)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 4px 14px rgb(0 0 0/.12);display:none;white-space:nowrap;z-index:2}
+.row{display:grid;grid-template-columns:160px minmax(0,1fr) 90px;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+@media(max-width:520px){.row{grid-template-columns:112px minmax(0,1fr) 72px;font-size:14px}}
+.bar{height:16px;border-radius:0 4px 4px 0;background:var(--grid)}.bar div{height:100%;border-radius:0 4px 4px 0;background:var(--mass)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.two .card+.card{margin-top:0}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--ink2);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+#orders th:nth-child(-n+5),#orders td:nth-child(-n+5){text-align:left}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
+.note{font-size:14px;color:var(--ink2);margin:10px 0 0;max-width:80ch}
+ul{padding-left:20px;margin:6px 0}li{margin:6px 0;max-width:80ch}
+.risk{display:inline-block;min-width:92px;text-align:left}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<h1>Plant maintenance digital model</h1>
+<p class="sub">A year in a 10-machine plant, simulated hour by hour: machines wear, fail, queue for a technician and hold up the line. Baseline settings reproduce the totals in an 800-event maintenance log. The log is synthetic course data.</p>
+<nav class="tabs" aria-label="Views"><a href="#sim" id="t-sim">Plant simulator</a><a href="#check" id="t-check">Model checks and risk score</a></nav>
+
+<section class="view" id="v-sim">
+<div class="kpis" id="kpis"></div>
+<p class="note" id="kpinote"></p>
+<div class="card gap">
+  <div class="head"><h2>Plant floor</h2><div class="play">
+    <button id="play">Play</button>
+    <select id="speed" aria-label="Playback speed"><option value="4">4 h per second</option><option value="12" selected>12 h per second</option><option value="48">2 days per second</option><option value="168">1 week per second</option></select>
+    <button class="ghost" id="reseed">Another random year</button></div></div>
+  <div class="line" id="line"></div>
+  <div class="air"><h3>Compressed air (feeds every stage)</h3><div class="pair" id="air"></div></div>
+  <div class="now" id="now"></div>
+  <div class="fig yr" id="year"></div>
+  <input type="range" id="scrub" min="0" max="8783" step="1" value="0" aria-label="Hour of the year">
+</div>
+<div class="grid">
+  <form class="card ctl" id="ctl"><h2>Maintenance policy</h2></form>
+  <div>
+    <div class="card"><h2>Yearly cost against PM interval</h2><div class="fig" id="sweep"></div><p class="note" id="sweepnote"></p>
+      <details><summary>Show as table</summary><div class="scroll" id="sweeptab"></div></details></div>
+    <div class="card"><h2>Lost output by limiting stage</h2><div id="stages"></div><p class="note">Full-output hours lost per year, charged to the stage with the least capacity at the time.</p></div>
+  </div>
+</div>
+<div class="card gap"><h2>Latest work orders</h2><div class="scroll" id="orders"></div><p class="note" id="ordernote"></p></div>
+</section>
+
+<section class="view" id="v-check" hidden>
+<div class="two gap">
+  <div class="card"><h2>Baseline against the log</h2><div class="scroll" id="valid"></div><p class="note">Model range covers 90% of 200 simulated years, on random seeds not used for fitting. Failure rates, repair time and planned-work intervals were set from these same totals, so this confirms the fit. It does not prove the model predicts a real plant.</p></div>
+  <div class="card"><h2>What limits the original classifier</h2><div class="scroll" id="audit"></div><div id="auditnote"></div></div>
+</div>
+<div class="two gap">
+  <div class="card"><h2>Risk score when a work order opens</h2><div class="scroll" id="risk"></div><p class="note" id="risknote"></p></div>
+  <div class="card"><h2>Predicted against actual risk</h2><div class="scroll" id="calib"></div><p class="note">Orders in unseen simulated years, grouped by risk score.</p></div>
+</div>
+<div class="card gap"><h2>The best PM interval depends on PM length</h2><div class="scroll" id="pmlen"></div><p class="note">Total yearly cost at each interval, 60 simulated years per cell, $500 per lost hour. The lowest cost in each row is bold; neighbours within about 1% are effectively tied.</p></div>
+<div class="card gap"><h2>What is measured and what is assumed</h2><ul>
+<li><b>From the log:</b> event counts by work type, failures by cause, total repair hours, the $100 callout plus $60 to $140 per hour cost rule, and a wait of up to 2 hours before repair starts.</li>
+<li><b>Assumed:</b> which ID is which machine, the line layout and stage capacities, wear-out shapes (Weibull), repair time differences by machine and cause, PM and inspection lengths, how well PMs and inspections work, and $500 per lost hour. The log cannot settle these.</li>
+<li><b>Departs from the log:</b> logged PMs average 3.6 h against 4.3 h for repairs, a gap too small to rule out chance. The baseline assumes a PM takes 60% as long as a repair. Use the PM length slider to test this.</li>
+<li><b>Left out:</b> buffers between stages, spare parts lead time, shift patterns and crew wages. Without buffers, lost output is on the high side.</li>
+<li><b>To use it on a real plant:</b> replace the CSV with a real maintenance export, correct <code>params.json</code>, and run <code>python run_all.py --fit</code>.</li></ul>
+<p class="note"><a href="https://github.com/Praful0007/Praful0007.github.io/tree/main/maintenance-model">Source code, data and tests on GitHub</a></p></div>
+</section>
+</div></div>
+<script src="model.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

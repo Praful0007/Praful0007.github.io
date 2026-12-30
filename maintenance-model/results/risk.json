@@ -1,0 +1,77 @@
+{
+  "threshold_usd": 386.06,
+  "intercept": -0.07807641847032676,
+  "coef": {
+    "since_pm_100h": 0.06579847363225684,
+    "queue": -0.0065420524141509,
+    "type_CNC": 0.16914306985990799,
+    "type_Compressor": 0.005710539127712492,
+    "type_Conveyor": -0.47679697567989254,
+    "type_Lathe": -0.25294613946176675,
+    "type_Press": 0.4772722549259078,
+    "kind_Corrective": 0.4828503897406116,
+    "kind_Inspection": -0.4279041624587235,
+    "kind_Preventive": -0.1325634785100236,
+    "cause_Bearing": 0.7301488360876884,
+    "cause_Electrical": -0.048154692794428994,
+    "cause_Hydraulic": 0.4623156690074448,
+    "cause_None": -0.560467640968747,
+    "cause_Overload": 0.4920105518344076,
+    "cause_Sensor": -1.1534699743945047
+  },
+  "train_orders": 31961,
+  "test_orders": 16049,
+  "scores": [
+    {
+      "model": "Rule: every corrective job is high cost",
+      "auc": 0.658,
+      "accuracy": 0.658,
+      "f1": 0.669,
+      "precision": 0.654,
+      "recall": 0.685
+    },
+    {
+      "model": "Logistic regression (used here)",
+      "auc": 0.739,
+      "accuracy": 0.684,
+      "f1": 0.661,
+      "precision": 0.72,
+      "recall": 0.61
+    },
+    {
+      "model": "Gradient boosting",
+      "auc": 0.736,
+      "accuracy": 0.684,
+      "f1": 0.667,
+      "precision": 0.71,
+      "recall": 0.628
+    }
+  ],
+  "calibration": [
+    {
+      "predicted": 0.188,
+      "observed": 0.15,
+      "n": 367
+    },
+    {
+      "predicted": 0.307,
+      "observed": 0.309,
+      "n": 6450
+    },
+    {
+      "predicted": 0.472,
+      "observed": 0.479,
+      "n": 3049
+    },
+    {
+      "predicted": 0.703,
+      "observed": 0.712,
+      "n": 4714
+    },
+    {
+      "predicted": 0.824,
+      "observed": 0.83,
+      "n": 1469
+    }
+  ]
+}

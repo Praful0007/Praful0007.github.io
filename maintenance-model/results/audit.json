@@ -1,0 +1,48 @@
+{
+  "models": [
+    {
+      "model": "Logistic regression, with downtime",
+      "accuracy": 0.914,
+      "f1": 0.913,
+      "auc": 0.98
+    },
+    {
+      "model": "Logistic regression, without downtime",
+      "accuracy": 0.52,
+      "f1": 0.526,
+      "auc": 0.527
+    },
+    {
+      "model": "Random forest, with downtime",
+      "accuracy": 0.913,
+      "f1": 0.915,
+      "auc": 0.975
+    },
+    {
+      "model": "Random forest, without downtime",
+      "accuracy": 0.516,
+      "f1": 0.514,
+      "auc": 0.528
+    },
+    {
+      "model": "One rule: downtime above a cut-off",
+      "accuracy": 0.91,
+      "f1": 0.912,
+      "auc": 0.982
+    }
+  ],
+  "rule_cut_h": 2.84,
+  "types_per_machine": 5,
+  "failures_during_repair": 43,
+  "unlogged_wait_h": 786.0,
+  "logged_downtime_h": 3176.0,
+  "p_equal_failures_per_machine": 0.84,
+  "p_cost_by_cause": 0.059,
+  "mean_cost_by_cause": {
+    "Bearing": 568.0,
+    "Electrical": 530.0,
+    "Hydraulic": 417.0,
+    "Overload": 448.0,
+    "Sensor": 502.0
+  }
+}
