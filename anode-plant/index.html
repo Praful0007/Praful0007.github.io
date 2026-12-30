@@ -329,7 +329,7 @@ const PF=[
 const FF=[
  ["Furnace",[["fL","Length",47,"m",0],["fW","Hearth width",2,"m",0],["fHc","Chamber height",1.2,"m",1]],true],
  ["Production",[["ftpa","Feed rate when unlinked",15000,"t/yr",0],["fhours","Operating hours",8400,"h/yr",1],["ftau","Residence time",24,"h",0],["fpitch","Push pitch",1.0,"m",1]],true],
- ["Temperatures",[["fTin","Charge temperature",70,"°C",0],["fTt","Target discharge (mean)",700,"°C",0],["fs0","Zone 1 setpoint",559,"°C",1],["fs1","Zone 2 setpoint",749,"°C",1],["fs2","Zone 3 setpoint",759,"°C",1],["fTa","Ambient",30,"°C",1]],true],
+ ["Temperatures",[["fTin","Charge temperature",70,"°C",0],["fTt","Target discharge (mean)",700,"°C",0],["fs0","Zone 1 setpoint",650,"°C",1],["fs1","Zone 2 setpoint",700,"°C",1],["fs2","Zone 3 setpoint",764,"°C",1],["fTa","Ambient",30,"°C",1]],true],
  ["Binder volatiles",[["fVM","Volatile content of feed",4,"%",1],["fE","Activation energy",120,"kJ/mol",1],["fA","Pre-exponential factor",100000,"1/s",1],["fdH","Heat of devolatilization",300,"kJ/kg",1],["fw0","Volatile window from",300,"°C",1],["fw1","Volatile window to",600,"°C",1],["flim","Heating rate limit in window",60,"°C/h",1]],true],
  ["Charge material",[["frho","Bed bulk density",1000,"kg/m³",1],["fk","Bed conductivity",1.0,"W/m·K",1],["fcp0","Specific heat at 25 °C",0.71,"kJ/kg·K",1],["fcp1","cp rise per °C",1.35,"J/kg·K²",1],["fes","Charge emissivity",0.85,"",1],["ffb","Bottom heating factor",0.5,"",1]]],
  ["Heat transfer and losses",[["few","Wall emissivity",0.85,"",1],["fh","Convection coefficient",10,"W/m²·K",1],["fU","Wall loss coefficient",0.8,"W/m²·K",1],["ftray","Tray mass per t charge",0.25,"t/t",1],["fcpt","Tray specific heat",0.55,"kJ/kg·K",1],["fo","Other losses",10,"%",1]]]];
@@ -490,14 +490,14 @@ const setMode=m=>{aMode=m;$('aPeak').setAttribute('aria-pressed',m==='peak');$('
 $('aPeak').addEventListener('click',()=>setMode('peak'));$('aTime').addEventListener('click',()=>setMode('time'));
 $('aSlide').addEventListener('input',e=>{aFrame=+e.target.value;drawX();});
 
-try{const s=JSON.parse(localStorage.getItem('ag3-inputs')||'null');if(s)for(const k in s)if($(k)){if($(k).type==='checkbox')$(k).checked=!!s[k];else $(k).value=s[k];}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('ag4-inputs')||'null');if(s)for(const k in s)if($(k)){if($(k).type==='checkbox')$(k).checked=!!s[k];else $(k).value=s[k];}}catch(e){}
 const read=()=>{const v={};for(const k in DEF){const el=$(k);if(el.type==='checkbox'){v[k]=el.checked?1:0;continue;}const x=parseFloat(el.value);v[k]=isFinite(x)?x:DEF[k];}return v;};
 const plantP=(u,y4,e4)=>({...u,y2:u.y2/100,b:u.b/100,y3:u.y3/100,y4:y4,e4:e4,y5a:u.y5a/100,y5b:u.y5b/100,c:u.c/100,cy:u.cy/100,y6:u.y6/100,y7:u.y7/100});
 const furnP=(u,tpa,sp)=>({L:u.fL,W:u.fW,Hc:u.fHc,tpa,hours:u.fhours,tau:u.ftau,Tin:u.fTin,Tamb:u.fTa,rho:u.frho,k:u.fk,cp0:u.fcp0*1000,cp1:u.fcp1,es:u.fes,ew:u.few,h:u.fh,fb:u.ffb,U:u.fU,tray:u.ftray,cpt:u.fcpt*1000,other:u.fo/100,sp:sp||[u.fs0,u.fs1,u.fs2],VM:u.fVM/100,E:u.fE*1000,A:u.fA,dHv:u.fdH*1000,w0:u.fw0,w1:u.fw1});
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 let V,R,F;
 function solve(){
-  V=read();try{localStorage.setItem('ag3-inputs',JSON.stringify(V));}catch(e){}
+  V=read();try{localStorage.setItem('ag4-inputs',JSON.stringify(V));}catch(e){}
   $('y4').disabled=$('e4').disabled=!!V.link;
   runAcheson(V);$('e5').disabled=$('cycle').disabled=$('load').disabled=!!V.alink;
   if(V.alink){V.e5=A.kwhT;V.cycle=A.cycleDays;V.load=A.mass;$('e5').value=Math.round(A.kwhT);$('cycle').value=fmt(A.cycleDays,1);$('load').value=fmt(A.mass,1);}
@@ -591,7 +591,7 @@ function tune(){
 }
 const view=()=>location.hash==='#furnace'?'furnace':location.hash==='#acheson'?'acheson':'plant';
 function route(){const v=view();['plant','furnace','acheson'].forEach(x=>{$('v-'+x).hidden=x!==v;$('t-'+x).removeAttribute('aria-current');});$('t-'+v).setAttribute('aria-current','page');
-  $('sub').innerHTML=v==='acheson'?'Batch Acheson graphitization furnace, solved as a 2D cross-section through a full run: Joule heating in the crucible and resistor pack within transformer voltage and current limits, heat flow into the insulation, cover strip and cooling to unload. Results feed step 5 of the plant flowsheet. Values marked <span class="as">A</span> are assumptions.':v==='plant'?'Flowsheet from milling to finished anode powder: mass balance worked back from your output target, energy, capacity use, Acheson furnace count and variable cost. Step 4 is solved together with the pusher furnace model. Values marked <span class="as">A</span> are my assumptions to replace with plant data.':'Your 3-zone electric pusher furnace, fed at the rate the plant flowsheet needs. The charge bed is solved in 1D transient conduction with first-order binder devolatilization, giving temperatures, volatile release, step yield and zone power. Values marked <span class="as">A</span> are assumptions.';
+  $('sub').innerHTML=v==='acheson'?'Batch Acheson graphitization furnace, solved as a 2D cross-section through a full run: Joule heating in the crucible and resistor pack within transformer voltage and current limits, heat flow into the insulation, cover strip and cooling to unload. Results feed step 5 of the plant flowsheet. Values marked <span class="as">A</span> are assumptions.':v==='plant'?'Flowsheet from milling to finished anode powder: mass balance worked back from your output target, energy, capacity use, Acheson furnace count and variable cost. Step 4 is solved together with the pusher furnace model. Values marked <span class="as">A</span> are my assumptions to replace with plant data.':'A 3-zone electric pusher furnace, fed at the rate the plant flowsheet needs. The charge bed is solved in 1D transient conduction with first-order binder devolatilization, giving temperatures, volatile release, step yield and zone power. Values marked <span class="as">A</span> are assumptions.';
   if(R){renderPlant();renderFurnace();renderAcheson();}}
 let deb;const later=()=>{clearTimeout(deb);deb=setTimeout(solve,150);};
 $('f').addEventListener('input',later);$('ff').addEventListener('input',later);$('af').addEventListener('input',later);

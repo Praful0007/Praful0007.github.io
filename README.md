@@ -18,13 +18,13 @@ Interactive plant simulator: flowsheet mass and energy balance from milling to f
 Interactive simulator of a 10-machine plant: wear and random failures, preventive maintenance, a limited crew and lost output, calibrated to an 800-event maintenance log, with a high-cost risk score for each new work order. [Code and method](https://github.com/Praful0007/Praful0007.github.io/tree/main/maintenance-model)
 
 Graphite Purification Optimization
-Improved yield by 8% using statistical process control and Six Sigma methods.
+Used statistical process control and Six Sigma methods to improve yield.
 
 Carbon Black Equipment Design
-Enhanced throughput by 10% through equipment layout redesign and commissioning.
+Redesigned the equipment layout and supported commissioning to raise throughput.
 
 Maintenance Scheduling Tool
-Developed and presented a schedule that reduced downtime by 12%.
+Developed and presented a maintenance schedule to reduce downtime.
 
 University Innovation Challenges
 Participated in cross-functional projects focused on sustainable engineering solutions.
@@ -47,8 +47,6 @@ Technical Communication
 Mentorship & Team Guidance
 
 
-📄 Documents
+🔗 Contact
 
-Resume_Real_for_DJI-1.pdf
-https://www.linkedin.com/in/prafulllokhande (Add your actual link)
-https://yourwebsite.com (Optional – add if available)
+[LinkedIn](https://www.linkedin.com/in/prafull-lokhande/)
