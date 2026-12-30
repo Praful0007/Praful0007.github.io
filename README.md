@@ -49,4 +49,4 @@ Mentorship & Team Guidance
 
 🔗 Contact
 
-[LinkedIn](https://www.linkedin.com/in/prafull-lokhande/)
+[GitHub](https://github.com/Praful0007) | [LinkedIn](https://www.linkedin.com/in/prafull-lokhande/)
