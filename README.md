@@ -11,6 +11,9 @@ I believe in aligning technology with sustainability through thoughtful design, 
 
 🛠️ Projects
 
+[Synthetic Graphite Anode Plant Digital Model](https://praful0007.github.io/anode-plant/)
+Interactive plant simulator: flowsheet mass and energy balance from milling to finished anode, a pusher furnace carbonization model with binder volatile release, and a 2D electrical and thermal model of Acheson graphitization.
+
 Graphite Purification Optimization
 Improved yield by 8% using statistical process control and Six Sigma methods.
 

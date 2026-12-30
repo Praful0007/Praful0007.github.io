@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anode Plant Digital Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plant engineering model, calm and exact, every number traceable to an input
+   IDEA: a process flow diagram on the control room wall, each unit showing its load
+   PICTURE: six unit operations in sequence with flows, yields and utilization meters, bypass lane under the granulation route
+   COLOUR and TYPE: graphite grey ink on light ground, heat orange for energy, steel blue for mass; Barlow Condensed + Barlow
+   LAYOUT: finding, view tabs, figures, flowsheet or furnace picture, inputs left and analysis right; one column below 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f3,#15181b);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#1c2226,#eceae6);--ink2:light-dark(#5d6468,#a3a9ad);
+--line:light-dark(#e0ddd8,#31373c);--grid:light-dark(#ebe8e3,#2a2f34);
+--heat:light-dark(#f47230,#e76624);--mass:light-dark(#257de0,#338ced);--warn:light-dark(#b45309,#f5a524);--crit:light-dark(#c0262d,#f26b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4vw,46px);text-wrap:balance}
+h2{font-size:24px;margin-bottom:10px}
+h3{font-size:18px;margin:18px 0 6px;color:var(--ink2);font-weight:500}
+.sub{color:var(--ink2);max-width:75ch;margin:8px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:600 clamp(22px,2.2vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.kpi span{color:var(--ink2);font-size:14px}.kpi em{font-style:normal;font-size:13px;display:block;color:var(--ink2)}
+.flow{margin-top:16px}
+.io{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:15px;color:var(--ink2);margin-bottom:10px}
+.io b{color:var(--ink)}
+.units{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}
+.unit{position:relative;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.unit:not(:nth-child(6))::after{content:"";position:absolute;right:-19px;top:50%;border:8px solid transparent;border-left:10px solid var(--ink2);transform:translateY(-50%)}
+.unit.route{border-color:var(--mass);border-style:dashed}
+.unit .no{font-size:13px;color:var(--ink2)}
+.unit h3{margin:2px 0 8px;color:var(--ink);font-size:19px}
+.unit dl{display:grid;grid-template-columns:auto auto;gap:2px 8px;margin:0;font-size:14px}
+.unit dt{color:var(--ink2)}.unit dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:10px;border-radius:5px;background:var(--grid);margin-top:10px;overflow:hidden}
+.meter div{height:100%;border-radius:5px}
+.ut{font-size:13px;margin-top:4px;display:flex;justify-content:space-between}
+.bypass{grid-column:2/5;border:1px dashed var(--ink2);border-top:0;border-radius:0 0 10px 10px;padding:6px 12px;font-size:14px;color:var(--ink2);margin-top:-10px;text-align:center}
+@media(max-width:1000px){.units{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.unit::after{display:none}.bypass{grid-column:1/-1;margin-top:0;border-top:1px dashed var(--ink2);border-radius:10px}}
+@media(max-width:560px){.units{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.ctl{order:2}}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:8px;font-size:15px;padding:3px 0}
+.ctl small{color:var(--ink2);font-size:13px}
+.as{color:var(--warn);font-weight:600}
+input[type=number]{font:16px Barlow,sans-serif;width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--mass);outline-offset:2px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.bars .row{display:grid;grid-template-columns:150px minmax(0,1fr) 100px;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+@media(max-width:520px){.bars .row{grid-template-columns:110px minmax(0,1fr) 84px;font-size:14px}}
+.bar{height:16px;border-radius:4px;background:var(--grid);overflow:hidden}.bar div{height:100%;border-radius:4px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+.scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+details[open] summary{margin-bottom:6px}
+.ctl details{border-top:1px solid var(--line);padding:8px 0}
+.note{font-size:13px;color:var(--ink2)}
+ul,ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;background:var(--panel)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs a:focus-visible{outline:2px solid var(--mass);outline-offset:2px}
+.view[hidden]{display:none}
+input:disabled{opacity:.75;border-style:dashed}
+.ctl label.chk{grid-template-columns:auto minmax(0,1fr);gap:10px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--mass)}
+.linked{font-size:12px;font-weight:600;color:var(--mass);border:1px solid var(--mass);border-radius:20px;padding:0 8px;margin-left:6px;white-space:nowrap}
+.ok{color:light-dark(#15803d,#4ade80)}.bad{color:var(--warn)}
+.strip{position:relative;height:120px;margin-top:12px}
+.strip svg,.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;height:360px}.fig.sm{height:220px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--ink2);margin:6px 0 0}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 4px 14px rgb(0 0 0/.12);display:none;white-space:nowrap;z-index:2}
+.sbar{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden;background:var(--grid)}.sbar div{height:100%}
+@media(max-width:700px){.fig{height:290px}}
+@media(prefers-reduced-motion:reduce){.push{animation:none!important}}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;font-size:14px;margin-bottom:8px}.slider input{width:100%;min-height:32px;accent-color:var(--heat)}
+.slider[hidden]{display:none}.xsec{position:relative;width:100%}.xsec canvas{display:block}
+.ramp{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2);margin-top:10px}.rampbar{flex:1;height:10px;border-radius:5px}
+@keyframes push{from{transform:translateX(0)}to{transform:translateX(var(--step))}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title">Synthetic graphite anode plant</h1>
+  <p class="sub" id="sub"></p>
+  <nav class="tabs" aria-label="Views"><a href="#plant" id="t-plant">Plant flowsheet</a><a href="#furnace" id="t-furnace">Pusher furnace (step 4)</a><a href="#acheson" id="t-acheson">Acheson furnace (step 5)</a></nav>
+
+  <section class="view" id="v-plant">
+    <div class="kpis" id="kpis"></div>
+    <div class="card flow">
+      <h2>Process flow and capacity use</h2>
+      <div class="io" id="io"></div>
+      <div class="units" id="units"></div>
+      <p class="note" style="margin:10px 0 0">Flows in t/yr. Meter shows output against unit capacity; orange above 90%, red above 100%.</p>
+    </div>
+    <div class="grid">
+      <form class="card ctl" id="f" autocomplete="off"></form>
+      <div>
+        <div class="two">
+          <div class="card bars"><h2>Electricity per tonne of anode</h2><div id="ebars"></div><p class="note" id="enote"></p></div>
+          <div class="card bars"><h2>Variable cost per tonne</h2><div id="cbars"></div><p class="note">Excludes labour overhead, depreciation, maintenance and fixed costs.</p></div>
+        </div>
+        <div class="two" style="margin-top:16px">
+          <div class="card"><h2>Acheson furnace sizing</h2><table id="ach"></table></div>
+          <div class="card"><h2>Raw material balance</h2><table id="raw"></table></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Mass balance by step</h2>
+          <div class="scroll"><table id="mb"></table></div>
+          <div class="btns"><button type="button" class="ghost" id="copy">Copy as CSV</button><span id="copied" class="note" style="align-self:center"></span></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <details>
+            <summary>How the model works</summary>
+            <ul>
+              <li>Starts from the finished output target and works backward through each step's yield.</li>
+              <li>Graphitizer feed is a blend: a set share comes through granulation and carbonization, the rest is milled coke sent direct. Each route has its own graphitization yield.</li>
+              <li>With the furnace link on, step 4 yield and energy come from the pusher furnace model, run at the feed rate the flowsheet asks of it. The two are solved together until they agree.</li>
+              <li>Acheson output per furnace = load x 365 x availability / cycle days.</li>
+              <li>Maximum output scales the target by the most loaded unit, the bottleneck.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Detailed physics roadmap</summary>
+            <ol>
+              <li><b>Carbonization:</b> pusher furnace with binder volatile release, linked to the flowsheet. Done.</li>
+              <li><b>Acheson graphitization:</b> transient electrical and thermal model of the furnace cross-section, linked to step 5. Done.</li>
+              <li><b>Milling and shaping:</b> particle size distribution model for D50, fines loss and yield.</li>
+              <li><b>Coating:</b> pitch film thickness vs surface area and first-cycle efficiency.</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-furnace" hidden>
+    <div class="kpis" id="fkpis"></div>
+    <div class="grid">
+      <form class="card ctl" id="ff" autocomplete="off"></form>
+      <div>
+        <div class="card">
+          <h2>Temperature along the furnace</h2>
+          <div class="strip" id="strip"></div>
+          <div class="fig" id="fig"><div class="tip" id="tip"></div></div>
+          <div class="legend">
+            <span><i style="background:var(--heat)"></i>Surface</span><span><i style="background:var(--mass)"></i>Core</span>
+            <span><i style="background:var(--ink2)"></i>Mean (bulk)</span><span><i style="background:var(--ink);height:1px"></i>Zone setpoint</span>
+            <span><i style="border-top:2px dashed var(--crit);height:0;background:none"></i>Target</span>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Binder volatile release along the furnace</h2>
+          <div class="fig sm" id="vfig"><div class="tip" id="vtip"></div></div>
+          <p class="note" id="vnote"></p>
+        </div>
+        <div class="two" style="margin-top:16px">
+          <div class="card bars"><h2>Power by zone</h2><div id="zbars"></div>
+            <div class="legend"><span><i style="background:var(--heat)"></i>Charge</span><span><i style="background:var(--crit)"></i>Volatiles</span><span><i style="background:var(--mass)"></i>Walls</span><span><i style="background:var(--ink2)"></i>Trays</span></div>
+          </div>
+          <div class="card"><h2>Operating figures</h2><table id="fops"></table></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <details><summary>How the furnace model works</summary>
+            <ul>
+              <li>Mass flow and residence time set the furnace inventory and bed thickness. The bed is heated by radiation and convection from the top and, reduced by the bottom factor, through the hearth.</li>
+              <li>31-node finite difference conduction through the bed, temperature-dependent specific heat.</li>
+              <li>Each node devolatilizes by first-order kinetics, rate = A exp(-E/RT), on the remaining volatile fraction. Release absorbs the heat of devolatilization and removes mass, which sets the step yield.</li>
+              <li>Zone power = charge enthalpy rise + devolatilization heat + wall loss + tray heating, plus the other-losses allowance.</li>
+              <li>Kinetic constants are placeholders. Fit them to a TGA curve of your granulated feed at your heating rate for real predictions.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="v-acheson" hidden>
+    <div class="kpis" id="akpis"></div>
+    <div class="grid">
+      <form class="card ctl" id="af" autocomplete="off"></form>
+      <div>
+        <div class="card">
+          <h2>Furnace cross-section</h2>
+          <div class="seg" role="group" aria-label="Field shown">
+            <button type="button" class="ghost" id="aPeak" aria-pressed="true">Peak temperature reached</button>
+            <button type="button" class="ghost" id="aTime" aria-pressed="false">Temperature at time</button>
+          </div>
+          <label class="slider" id="aSlideWrap" hidden><span id="aSlideLab"></span><input type="range" id="aSlide" min="0" max="1" value="0"></label>
+          <div class="xsec" id="xsec"><canvas id="xcan"></canvas></div>
+          <div class="ramp"><span>Ambient</span><div class="rampbar" id="rampbar"></div><span id="rampMax"></span></div>
+          <p class="note" id="xnote"></p>
+        </div>
+        <div class="two" style="margin-top:16px">
+          <div class="card"><h2>Power program</h2><div class="fig sm" id="pfig"><div class="tip" id="ptip"></div></div><p class="note" id="pnote"></p></div>
+          <div class="card"><h2>Product temperature over the cycle</h2><div class="fig sm" id="tfig"><div class="tip" id="ttip"></div></div>
+            <div class="legend"><span><i style="background:var(--heat)"></i>Hottest product</span><span><i style="background:var(--ink2)"></i>Mean</span><span><i style="background:var(--mass)"></i>Coldest</span></div></div>
+        </div>
+        <div class="two" style="margin-top:16px">
+          <div class="card bars"><h2>Peak temperature distribution</h2><div id="hist"></div><p class="note" id="hnote"></p></div>
+          <div class="card"><h2>Cycle and electrical figures</h2><table id="aops"></table></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <details><summary>How the Acheson model works</summary>
+            <ul>
+              <li>2D transverse half cross-section on a 0.1 m grid: a core of crucibles and resistor coke, surrounded by side insulation, a top cover and a floor. Current runs lengthwise through the core.</li>
+              <li>Each core cell carries current in parallel, so its heating is E² / resistivity. Resistivity falls as the pack heats, so hot regions draw more power. The transformer delivers the power program, limited by its maximum voltage and current.</li>
+              <li>Conduction with temperature-dependent conductivity (a T³ term for radiation through the porous pack and insulation) and graphite-like specific heat. Outer surfaces lose heat by convection and the top also by radiation.</li>
+              <li>Power is switched off when the coldest product cell reaches the power-off temperature, or at the time limit. The top cover is stripped after the set number of days to speed cooling. Unloading starts when all product is below the unload temperature.</li>
+              <li>Energy includes an allowance for electrode, end and busbar losses. Degree of graphitization uses a logistic curve on peak temperature as a placeholder: calibrate it against your XRD d002 results.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div></div>
+<script>
+{
+// Pusher furnace: 1D transient slab with first-order binder devolatilization
+function simulate(p){
+  const SIG=5.670e-8,K=273.15,Rg=8.314;
+  const Lz=p.L/3,tph=p.tpa/p.hours,speed=p.L/p.tau;
+  const mPerM=tph*1000*p.tau/p.L,H=mPerM/(p.rho*p.W);
+  const N=31,dx=H/(N-1);
+  const cp=T=>p.cp0+p.cp1*(T-25);
+  const eps=1/(1/p.es+1/p.ew-1);
+  let T=new Array(N).fill(p.Tin),X=new Array(N).fill(0);
+  const dtMax=0.4*dx*dx*p.rho*cp(25)/p.k;
+  const steps=Math.max(400,Math.ceil(p.tau*3600/Math.min(dtMax,120)));
+  const dt=p.tau*3600/steps;
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const enth=a=>avg(a.map(t=>p.cp0*(t-25)+p.cp1*(t-25)**2/2));
+  const prof=[],hB=[enth(T)],mB=[p.Tin],xB=[0];
+  let zPrev=0;const rec=Math.max(1,Math.floor(steps/240));
+  for(let i=0;i<=steps;i++){
+    const x=speed*(i*dt/3600),z=Math.min(2,Math.floor(x/Lz));
+    if(z!==zPrev){hB.push(enth(T));mB.push(avg(T));xB.push(avg(X));zPrev=z;}
+    const Tw=p.sp[z];
+    const flux=Ts=>SIG*eps*((Tw+K)**4-(Ts+K)**4)+p.h*(Tw-Ts);
+    if(i%rec===0||i===steps)prof.push({x,s:Math.max(T[0],T[N-1]),c:T[(N-1)/2],m:avg(T),sp:Tw,X:avg(X)});
+    if(i===steps)break;
+    const qt=flux(T[0]),qb=p.fb*flux(T[N-1]);
+    const Tn=T.slice();
+    for(let j=0;j<N;j++){
+      const kr=p.A*Math.exp(-p.E/(Rg*(T[j]+K)));
+      const Xn=1-(1-X[j])*Math.exp(-kr*dt);
+      const sink=p.rho*p.VM*(Xn-X[j])*p.dHv/dt;          // W/m3 absorbed by devolatilization
+      X[j]=Xn;
+      let lap;
+      if(j===0)lap=(2*p.k*(T[1]-T[0])/dx+2*qt)/dx;
+      else if(j===N-1)lap=(2*p.k*(T[N-2]-T[N-1])/dx+2*qb)/dx;
+      else lap=p.k*(T[j+1]-2*T[j]+T[j-1])/(dx*dx);
+      Tn[j]=T[j]+dt*(lap-sink)/(p.rho*cp(T[j]));
+    }
+    T=Tn;
+  }
+  hB.push(enth(T));mB.push(avg(T));xB.push(avg(X));
+  const mdot=tph*1000/3600;
+  const zones=[0,1,2].map(z=>{
+    const load=mdot*(hB[z+1]-hB[z])/1000;
+    const vol=mdot*p.VM*(xB[z+1]-xB[z])*p.dHv/1000;
+    const wall=p.U*(2*p.W+2*p.Hc)*Lz*(p.sp[z]-p.Tamb)/1000;
+    const tray=mdot*p.tray*p.cpt*(mB[z+1]-mB[z])/1000;
+    return {load,vol,wall,tray,total:(load+vol+wall+tray)*(1+p.other),volKgH:tph*1000*p.VM*(xB[z+1]-xB[z])};
+  });
+  let maxRate=0,winRate=0;
+  for(let i=1;i<prof.length;i++){const dh=(prof[i].x-prof[i-1].x)/speed;if(dh<=0)continue;
+    const r=(prof[i].m-prof[i-1].m)/dh;maxRate=Math.max(maxRate,r);
+    const tm=(prof[i].m+prof[i-1].m)/2;if(tm>=p.w0&&tm<=p.w1)winRate=Math.max(winRate,r);
+    prof[i].rel=tph*1000*p.VM*(prof[i].X-prof[i-1].X)/(prof[i].x-prof[i-1].x);}
+  prof[0].rel=0;
+  const Xf=avg(X),yld=1-p.VM*Xf,tot=zones.reduce((a,z)=>a+z.total,0);
+  return {zones,T,X,prof,H,speed,tph,mPerM,maxRate,winRate,Xf,yld,tot,kwhFeed:tot/tph,kwhOut:tot/(tph*yld)};
+}
+// Plant flowsheet: backward mass balance from finished output
+function plant(v){
+  const P=v.target,f7in=P/v.y7,G=f7in/(v.y6+v.c*v.cy),pitchC=G*v.c,x=v.x/100;
+  const y5=x*v.y5a+(1-x)*v.y5b,Gin=G/y5,CA=x*Gin,DB=(1-x)*Gin;
+  const carbIn=CA/v.y4,granOut=carbIn,granIn=granOut/v.y3,Mg=granIn/(1+v.b),pitchB=Mg*v.b;
+  const millOut=Mg+DB,coke=millOut/v.y2;
+  const steps=[
+    {id:'mill',n:'Milling and shaping',s:2,out:millOut,inp:coke,e:v.e2,cap:v.cap2,o:v.o2},
+    {id:'gran',n:'Granulation',s:3,out:granOut,inp:granIn,e:v.e3,cap:v.cap3,o:v.o3},
+    {id:'carb',n:'Carbonization (pusher)',s:4,out:CA,inp:carbIn,e:v.e4,cap:v.cap4,o:v.o4},
+    {id:'graph',n:'Graphitization (Acheson)',s:5,out:G,inp:Gin,e:v.e5,cap:v.cap5,o:v.o5},
+    {id:'coat',n:'Coating and carbonizing',s:6,out:f7in,inp:G+pitchC,e:v.e6,cap:v.cap6,o:v.o6},
+    {id:'fin',n:'Finishing',s:7,out:P,inp:f7in,e:v.e7,cap:v.cap7,o:v.o7}];
+  steps.forEach(s=>{s.kwh=s.out*s.e;s.util=s.out/s.cap;});
+  const kwh=steps.reduce((a,s)=>a+s.kwh,0),bott=steps.reduce((a,s)=>s.util>a.util?s:a);
+  const perFurnace=v.load*365*v.avail/100/v.cycle;
+  const cost={coke:coke*v.pc,pitch:(pitchB+pitchC)*v.pp,power:kwh*v.pe,other:steps.reduce((a,s)=>a+s.out*s.o,0)};
+  const costT=Object.values(cost).reduce((a,b)=>a+b,0);
+  return {P,steps,coke,pitchB,pitchC,DB,CA,carbIn,kwh,bott,maxOut:P/bott.util,furnNow:G/perFurnace,furnCap:v.cap5/perFurnace,perFurnace,cost,costT,co2:kwh*v.gf/1000,yieldOverall:P/(coke+pitchB+pitchC)};
+}
+
+
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>(+x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const PF=[
+ ["Plant",[["target","Finished anode output",28000,"t/yr",0],["x","Graphitizer feed via granulated route",50,"%",1]],true],
+ ["Prices and grid",[["pc","Coke price",900,"$/t",1],["pp","Pitch price",700,"$/t",1],["pe","Electricity",0.08,"$/kWh",1],["gf","Grid CO₂ factor",0.6,"kg/kWh",1]]],
+ ["2. Milling and shaping",[["y2","Yield",85,"%",1],["e2","Energy",400,"kWh/t",1],["cap2","Capacity",40000,"t/yr",1],["o2","Other variable",30,"$/t",1]]],
+ ["3. Granulation",[["b","Binder pitch",10,"% of coke",1],["y3","Yield",92,"%",1],["e3","Energy",350,"kWh/t",1],["cap3","Capacity",16000,"t/yr",1],["o3","Other variable",40,"$/t",1]]],
+ ["4. Carbonization (pusher)",[["link","Use pusher furnace model",1,"chk",0],["y4","Yield",95,"%",1],["e4","Energy",352,"kWh/t",1],["cap4","Capacity",15000,"t/yr",0],["o4","Other variable",40,"$/t",1]],true],
+ ["5. Graphitization (Acheson)",[["alink","Use Acheson furnace model",1,"chk",0],["y5a","Yield, granulated feed",97,"%",1],["y5b","Yield, direct feed",93,"%",1],["e5","Energy",12000,"kWh/t",1],["cap5","Capacity",30000,"t/yr",0],["load","Load per furnace",60,"t",1],["cycle","Cycle time",38,"days",1],["avail","Availability",95,"%",1],["o5","Other variable",250,"$/t",1]],true],
+ ["6. Coating and carbonizing",[["c","Coating pitch",5,"% of graphite",1],["cy","Pitch carbon yield",50,"%",1],["y6","Graphite yield",99,"%",1],["e6","Energy",900,"kWh/t",1],["cap6","Capacity",32000,"t/yr",1],["o6","Other variable",60,"$/t",1]]],
+ ["7. Finishing",[["y7","Yield",98,"%",1],["e7","Energy",60,"kWh/t",1],["cap7","Capacity",32000,"t/yr",1],["o7","Other variable",30,"$/t",1]]]];
+const FF=[
+ ["Furnace",[["fL","Length",47,"m",0],["fW","Hearth width",2,"m",0],["fHc","Chamber height",1.2,"m",1]],true],
+ ["Production",[["ftpa","Feed rate when unlinked",15000,"t/yr",0],["fhours","Operating hours",8400,"h/yr",1],["ftau","Residence time",24,"h",0],["fpitch","Push pitch",1.0,"m",1]],true],
+ ["Temperatures",[["fTin","Charge temperature",70,"°C",0],["fTt","Target discharge (mean)",700,"°C",0],["fs0","Zone 1 setpoint",559,"°C",1],["fs1","Zone 2 setpoint",749,"°C",1],["fs2","Zone 3 setpoint",759,"°C",1],["fTa","Ambient",30,"°C",1]],true],
+ ["Binder volatiles",[["fVM","Volatile content of feed",4,"%",1],["fE","Activation energy",120,"kJ/mol",1],["fA","Pre-exponential factor",100000,"1/s",1],["fdH","Heat of devolatilization",300,"kJ/kg",1],["fw0","Volatile window from",300,"°C",1],["fw1","Volatile window to",600,"°C",1],["flim","Heating rate limit in window",60,"°C/h",1]],true],
+ ["Charge material",[["frho","Bed bulk density",1000,"kg/m³",1],["fk","Bed conductivity",1.0,"W/m·K",1],["fcp0","Specific heat at 25 °C",0.71,"kJ/kg·K",1],["fcp1","cp rise per °C",1.35,"J/kg·K²",1],["fes","Charge emissivity",0.85,"",1],["ffb","Bottom heating factor",0.5,"",1]]],
+ ["Heat transfer and losses",[["few","Wall emissivity",0.85,"",1],["fh","Convection coefficient",10,"W/m²·K",1],["fU","Wall loss coefficient",0.8,"W/m²·K",1],["ftray","Tray mass per t charge",0.25,"t/t",1],["fcpt","Tray specific heat",0.55,"kJ/kg·K",1],["fo","Other losses",10,"%",1]]]];
+const DEF={};[...PF,...FF].forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[2]));
+const form=(list,btns)=>list.map(([g,l,open])=>`<details${open?' open':''}><summary>${g}</summary>`+l.map(([id,lab,v,u,a])=>u==='chk'?`<label class="chk" for="${id}"><input type="checkbox" id="${id}"${v?' checked':''}><span>${lab}</span></label>`:`<label for="${id}"><span>${lab}${a?' <span class="as" title="Assumed">A</span>':''} <small>${u}</small></span><input type="number" id="${id}" step="any" value="${v}"></label>`).join('')+'</details>').join('')+btns;
+$('f').innerHTML='<h2>Plant inputs</h2>'+form(PF,`<div class="btns"><button type="button" id="max">Set output to plant maximum</button><button type="button" class="ghost" id="reset">Reset all</button></div>`);
+$('ff').innerHTML='<h2>Furnace inputs</h2>'+form(FF,`<div class="btns"><button type="button" id="tune">Tune zones to hit target</button></div><p class="note" id="tunemsg"></p>`);
+
+// Acheson furnace: 2D transverse half-section, Joule heating in core, transformer limits, cover strip and cooling
+function acheson(p){
+  const SIG=5.670e-8,K=273.15,dx=0.1;
+  const hw=p.cw/2+p.sw,ht=p.fh+p.ch+p.th;
+  const nx=Math.round(hw/dx),ny=Math.round(ht/dx),n=nx*ny;
+  const cxN=Math.round(p.cw/2/dx),y0=Math.round(p.fh/dx),y1=y0+Math.round(p.ch/dx);
+  const core=new Uint8Array(n),coreCells=[];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(i<cxN&&j>=y0&&j<y1){core[j*nx+i]=1;coreCells.push(j*nx+i);}
+  const nc=coreCells.length,Acell=dx*dx;
+  const mass=p.L*p.cw*p.ch*p.cf*p.fill*p.pd;   // t of product
+  const T=new Float64Array(n).fill(p.Ta),Tmax=new Float64Array(n).fill(p.Ta);
+  const k=new Float64Array(n),q=new Float64Array(n),dT=new Float64Array(n),rhoA=new Float64Array(n);
+  for(let c=0;c<n;c++)rhoA[c]=core[c]?p.rc:p.ri;
+  const rhoE=t=>p.reH+(p.reC-p.reH)*Math.exp(-t/800);
+  const out=[],frames=[];
+  let t=0,E=0,on=true,tOff=0,reason='',unload=null,top=ny,stripped=false,tStrip=null;
+  let P=0,V=0,I=0,R=0;
+  const tEnd=(p.onMax+24*p.coolMax)*3600;
+  let nextRec=0;
+  while(t<tEnd){
+    const dt=on?p.dt:2*p.dt;
+    if(on){
+      let G=0;for(let m=0;m<nc;m++)G+=Acell/rhoE(T[coreCells[m]]);G=2*G/p.L;R=1/G;
+      const Preq=p.Pmax*1e6*Math.min(1,(t/3600+0.5)/p.ramp);
+      V=Math.min(Math.sqrt(Preq*R),p.Vmax);I=V/R;if(I>p.Imax*1e3){I=p.Imax*1e3;V=I*R;}
+      P=V*I;const e2=(V/p.L)**2;
+      for(let m=0;m<nc;m++){const c=coreCells[m];q[c]=e2/rhoE(T[c]);}
+      E+=P*dt*(1+p.endLoss/100);
+    }
+    for(let c=0;c<n;c++){const Tk=T[c]+K;k[c]=core[c]?p.kc0+p.kcr*1e-10*Tk*Tk*Tk:p.ki0+p.kir*1e-11*Tk*Tk*Tk;dT[c]=0;}
+    for(let j=0;j<top;j++)for(let i=0;i<nx;i++){
+      const c=j*nx+i;
+      if(i<nx-1){const d=c+1,kk=2*k[c]*k[d]/(k[c]+k[d]),f=kk*(T[d]-T[c])/dx;dT[c]+=f;dT[d]-=f;}
+      else dT[c]+=p.hs*(p.Ta-T[c]);
+      if(j<top-1){const d=c+nx,kk=2*k[c]*k[d]/(k[c]+k[d]),f=kk*(T[d]-T[c])/dx;dT[c]+=f;dT[d]-=f;}
+      else{const h=stripped?p.hcool:p.htop;dT[c]+=h*(p.Ta-T[c])+0.9*SIG*((p.Ta+K)**4-(T[c]+K)**4);}
+      if(j===0)dT[c]+=p.hb*(p.Ta-T[c]);
+    }
+    for(let j=0;j<top;j++)for(let i=0;i<nx;i++){const c=j*nx+i,Tc=T[c];
+      T[c]=Tc+dt*(dT[c]/dx+(on?q[c]:0))/(rhoA[c]*(2150-1440*Math.exp(-Tc/550)));
+      if(T[c]>Tmax[c])Tmax[c]=T[c];}
+    t+=dt;
+    let mn=1e9,mx=-1e9,s=0,cm=1e9;
+    for(let m=0;m<nc;m++){const c=coreCells[m],v=T[c];if(v<mn)mn=v;if(v>mx)mx=v;s+=v;if(Tmax[c]<cm)cm=Tmax[c];}
+    const justOff=on&&((p.stop==="temp"&&cm>=p.Ttarget)||(p.stop==='energy'&&E/3.6e6/mass>=p.Etarget)||t>=p.onMax*3600);
+    if(justOff){on=false;tOff=t;reason=t>=p.onMax*3600?'power-on time limit':p.stop==='temp'?'coldest product reached target':'energy target reached';for(let m=0;m<nc;m++)q[coreCells[m]]=0;}
+    if(!on&&!stripped&&t-tOff>=p.strip*86400){stripped=true;top=y1;tStrip=t;}
+    if(t>=nextRec||justOff){
+      out.push({h:t/3600,P:on||justOff?P/1e6:0,V:on||justOff?V:0,I:on||justOff?I/1e3:0,R:on||justOff?R*1e3:0,hot:mx,cold:mn,av:s/nc,on:on||justOff});
+      frames.push({h:t/3600,T:Float32Array.from(T),top});
+      nextRec=t+(on?1800:6*3600);
+    }
+    if(!on&&mx<=p.Tunload){unload=t;out.push({h:t/3600,P:0,V:0,I:0,R:0,hot:mx,cold:mn,av:s/nc,on:false});frames.push({h:t/3600,T:Float32Array.from(T),top});break;}
+  }
+  const g=Tm=>1/(1+Math.exp(-(Tm-p.g50)/p.gw));
+  let ok=0,gs=0,mn=1e9,mx=-1e9;for(const c of coreCells){const v=Tmax[c];if(v>=p.Tq)ok++;gs+=g(v);mn=Math.min(mn,v);mx=Math.max(mx,v);}
+  const gAvg=gs/nc,kwh=E/3.6e6,coolH=unload?(unload-tOff)/3600:null;
+  const cycleDays=p.loadDays+p.unloadDays+(unload?unload:tEnd)/86400;
+  return {nx,ny,dx,core,cxN,y0,y1,Tmax,frames,out,mass,kwh,kwhT:kwh/mass,onH:tOff/3600,coolH,cycleDays,reason,stripH:tStrip&&tStrip/3600,
+    fracOk:ok/nc,minTmax:mn,maxTmax:mx,gAvg,d002:0.3440-(0.3440-0.3354)*gAvg,gMin:g(mn),unloaded:!!unload};
+}
+
+
+const AF=[
+ ["Geometry",[["aL","Furnace length",20,"m",1],["acw","Core width",2.4,"m",1],["ach","Core height",2.0,"m",1],["asw","Side insulation",0.8,"m",1],["afh","Floor thickness",0.6,"m",1],["ath","Top cover",0.8,"m",1]],true],
+ ["Loading",[["acf","Crucible volume in core",40,"%",1],["afill","Crucible fill",85,"%",1],["apd","Powder bulk density",0.8,"t/m³",1],["arc","Core pack density",1000,"kg/m³",1],["ari","Insulation density",600,"kg/m³",1]],true],
+ ["Transformer and electrical",[["aP","Power setpoint",5,"MW",1],["aramp","Ramp to full power",12,"h",1],["aV","Max voltage",250,"V",1],["aI","Max current",80,"kA",1],["areC","Pack resistivity, cold",2.5,"mΩ·m",1],["areH","Pack resistivity, hot",0.4,"mΩ·m",1],["aend","Electrode, end and busbar losses",15,"%",1]],true],
+ ["Operation",[["aT","Power off when coldest product reaches",2650,"°C",1],["aon","Power-on time limit",120,"h",1],["aTq","Quality target",2800,"°C",1],["astrip","Strip top cover after",10,"days",1],["ahc","Cooling coefficient after strip",25,"W/m²·K",1],["aTu","Unload when product below",400,"°C",1],["aload","Loading time",2,"days",1],["aunl","Unloading time",2,"days",1]],true],
+ ["Thermal properties",[["akc0","Core conductivity base",4,"W/m·K",1],["akcr","Core radiative term",3.7,"x1e-10",1],["aki0","Insulation conductivity base",0.3,"W/m·K",1],["akir","Insulation radiative term",5,"x1e-11",1],["ahs","Side wall coefficient",8,"W/m²·K",1],["ahb","Floor coefficient",3,"W/m²·K",1],["aht","Top coefficient",10,"W/m²·K",1],["aTa","Ambient",30,"°C",1]]],
+ ["Graphitization curve",[["ag50","50% graphitized at",2450,"°C",1],["agw","Curve width",150,"°C",1]]]];
+AF.forEach(g=>g[1].forEach(f=>DEF[f[0]]=f[2]));
+$('af').innerHTML='<h2>Acheson inputs</h2>'+form(AF,'');
+const achP=u=>({L:u.aL,cw:u.acw,ch:u.ach,sw:u.asw,fh:u.afh,th:u.ath,cf:u.acf/100,fill:u.afill/100,pd:u.apd,rc:u.arc,ri:u.ari,kc0:u.akc0,kcr:u.akcr,ki0:u.aki0,kir:u.akir,
+  reC:u.areC/1000,reH:u.areH/1000,Pmax:u.aP,Vmax:u.aV,Imax:u.aI,ramp:u.aramp,onMax:u.aon,coolMax:60,strip:u.astrip,hcool:u.ahc,hs:u.ahs,hb:u.ahb,htop:u.aht,Ta:u.aTa,endLoss:u.aend,
+  stop:'temp',Ttarget:u.aT,Tq:u.aTq,Etarget:0,Tunload:u.aTu,loadDays:u.aload,unloadDays:u.aunl,g50:u.ag50,gw:u.agw,dt:120});
+let A=null,aKey='',aMode='peak',aFrame=0;
+function runAcheson(u){const p=achP(u),key=JSON.stringify(p);if(key!==aKey){A=acheson(p);aKey=key;aFrame=A.frames.length-1;$('aSlide').max=A.frames.length-1;$('aSlide').value=aFrame;}}
+const hot=t=>{const u=Math.max(0,Math.min(1,(t-30)/3300));return `hsl(${32-u*22} ${85+u*10}% ${94-u*66}%)`;};
+function renderAcheson(){
+  if(!A)return;const u=V;
+  if(view()==='acheson')$('title').textContent=`Acheson furnace: ${fmt(A.kwhT)} kWh/t, ${fmt(A.fracOk*100)}% of product above ${fmt(u.aTq)} °C`;
+  const hotWarn=A.maxTmax>3300;
+  $('akpis').innerHTML=[
+   [fmt(A.mass,1)+' t','Product per furnace',`${fmt(u.aL)} m furnace`],
+   [fmt(A.kwhT)+' kWh/t','Electricity per tonne',`${fmt(A.kwh/1000)} MWh per run`],
+   [fmt(A.onH)+' h','Power-on time',A.reason],
+   [A.unloaded?fmt(A.cycleDays,1)+' days':'over '+fmt(A.cycleDays)+' days','Full cycle',A.unloaded?`cooling ${fmt(A.coolH/24,1)} days`:'<span class="bad">not cool enough to unload</span>'],
+   [fmt(A.fracOk*100)+'%','Product above quality target',`coldest ${fmt(A.minTmax)} °C`],
+   [fmt(A.maxTmax)+' °C','Hottest point reached',`<span class="${hotWarn?'bad':'ok'}">${hotWarn?'risk of overheating crucibles':'within 3,300 °C'}</span>`]
+  ].map(([b,s,e])=>`<div class="kpi"><span>${s}</span><b>${b}</b><em>${e}</em></div>`).join('');
+  const ons=A.out.filter(o=>o.on),last=ons[ons.length-1]||{};
+  $('aops').innerHTML=[["Energy per run",fmt(A.kwh/1000)+" MWh"],["Power-on",fmt(A.onH,1)+" h"],["Cover stripped at",A.stripH?fmt(A.stripH/24,1)+" days":"n/a"],["Cooling to unload",A.unloaded?fmt(A.coolH/24,1)+" days":"over limit"],["Loading + unloading",fmt(u.aload+u.aunl)+" days"],["Full cycle",fmt(A.cycleDays,1)+" days"],["Voltage at power-off",fmt(last.V||0)+" V"],["Current at power-off",fmt(last.I||0,1)+" kA"],["Pack resistance at power-off",fmt(last.R||0,2)+" mΩ"],["Mean d002 (placeholder curve)",fmt(A.d002,4)+" nm"],["Degree of graphitization",fmt(A.gAvg*100)+"%"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  // histogram of peak temperature over product cells
+  const vals=[];for(let c=0;c<A.core.length;c++)if(A.core[c])vals.push(A.Tmax[c]);
+  const lo=Math.floor(Math.min(...vals)/100)*100,hi=Math.ceil(Math.max(...vals)/100)*100,bins=[];
+  for(let b=lo;b<hi;b+=100)bins.push([b,vals.filter(v=>v>=b&&v<b+100).length/vals.length]);
+  const bm=Math.max(...bins.map(b=>b[1]));
+  $('hist').innerHTML=bins.map(([b,f])=>`<div class="row"><span>${fmt(b)} to ${fmt(b+100)}</span><div class="bar"><div style="width:${f/bm*100}%;background:${b+100<=u.aTq?'var(--mass)':'var(--heat)'}"></div></div><span class="num">${fmt(f*100,1)}%</span></div>`).join('');
+  $('hnote').textContent=`Share of product volume by peak temperature (°C). Blue bins sit below the ${fmt(u.aTq)} °C quality target; that material is usually at the walls and floor of the core.`;
+  $('pnote').textContent=`Power ramps to ${fmt(u.aP)} MW, limited by ${fmt(u.aV)} V and ${fmt(u.aI)} kA. Resistance falls from ${fmt(ons[0]?.R||0,1)} to ${fmt(last.R||0,2)} mΩ as the pack heats.`;
+  if(view()==='acheson'){drawX();drawP();drawAT();}
+}
+function drawX(){
+  const box=$('xsec'),cv=$('xcan'),W=box.clientWidth;if(!W||!A)return;
+  const nx=A.nx,ny=A.ny,cols=2*nx,ratio=ny/cols,H=Math.min(420,Math.round(W*ratio));
+  const cell=Math.min(W/cols,H/ny),dw=cell*cols,dh=cell*ny,ox=(W-dw)/2;
+  const dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=dh*dpr;cv.style.width=W+'px';cv.style.height=dh+'px';box.style.height=dh+'px';
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,dh);
+  const fr=A.frames[aFrame],F2=aMode==='peak'?A.Tmax:fr.T,topRow=aMode==='peak'?ny:fr.top;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const c=j*nx+i,y=dh-(j+1)*cell;if(j>=topRow)continue;g.fillStyle=hot(F2[c]);
+    g.fillRect(ox+(nx+i)*cell,y,cell+.5,cell+.5);g.fillRect(ox+(nx-1-i)*cell,y,cell+.5,cell+.5);}
+  const ink=getComputedStyle(document.body).color;
+  g.strokeStyle=ink;g.lineWidth=1.5;const cx0=ox+(nx-A.cxN)*cell,cy0=dh-A.y1*cell;g.strokeRect(cx0,cy0,2*A.cxN*cell,(A.y1-A.y0)*cell);
+  g.setLineDash([4,4]);g.strokeRect(ox,dh-topRow*cell,dw,topRow*cell);g.setLineDash([]);
+  const lab=(t,x,y)=>{g.font='600 12px Barlow,sans-serif';const w=g.measureText(t).width;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x-4,y-12,w+8,17);g.fillStyle='#1c2226';g.fillText(t,x,y);};
+  lab('Core: crucibles + resistor',cx0+6,cy0+18);if(topRow>A.y1)lab('Top cover',ox+6,dh-topRow*cell+18);lab('Side insulation',ox+6,cy0+(A.y1-A.y0)*cell/2);lab('Floor',ox+6,dh-6);
+  const mx=aMode==='peak'?A.maxTmax:Math.max(...fr.T);
+  $('rampbar').style.background=`linear-gradient(90deg,${[0,.25,.5,.75,1].map(f=>hot(30+f*3300)).join(',')})`;$('rampMax').textContent='3,330 °C';
+  $('xnote').textContent=aMode==='peak'?`Peak temperature each point reaches during the run. Full section shown; the model solves one half by symmetry.`:`Temperature at ${fmt(fr.h/24,1)} days (${fmt(fr.h)} h)${fr.h<=A.onH?', power on':', power off'}${fr.top<A.ny?', top cover removed':''}. Hottest point ${fmt(mx)} °C.`;
+  $('aSlideLab').textContent=`Time: ${fmt(fr.h/24,1)} days`;
+}
+function lineChart(el,tipEl,o){
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const sm=W<420,pad={l:48,r:14,t:24,b:40},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  const X=x=>pad.l+x/o.xMax*iw,Y=y=>pad.t+ih-(y/o.yMax)*ih;let g='';
+  for(let i=0;i<=4;i++){const v=o.yMax*i/4;g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${pad.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--ink2)">${fmt(v,v%1?1:0)}</text>`;}
+  const nt=sm?3:5;for(let i=0;i<=nt;i++){const v=o.xMax*i/nt;g+=`<text x="${X(v)}" y="${H-22}" text-anchor="middle" font-size="12" fill="var(--ink2)">${fmt(v)}</text>`;}
+  g+=`<text x="${pad.l+iw/2}" y="${H-3}" text-anchor="middle" font-size="12" fill="var(--ink2)">${o.xLab}</text><text x="4" y="12" font-size="12" fill="var(--ink2)">${o.yLab}</text>`;
+  (o.marks||[]).forEach(m=>g+=`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${pad.t}" y2="${pad.t+ih}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${X(m.x)+4}" y="${pad.t+12}" font-size="12" fill="var(--ink2)">${m.t}</text>`);
+  const pts=o.data;
+  g+=o.series.map(s=>`<path d="${pts.map((p,i)=>(i?'L':'M')+X(o.x(p)).toFixed(1)+' '+Y(s.f(p)).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}"${s.dash?` stroke-dasharray="${s.dash}"`:''}/>`).join('');
+  el.querySelector('svg')?.remove();
+  el.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.yLab} chart">${g}<line class="cx" y1="${pad.t}" y2="${pad.t+ih}" stroke="var(--ink2)" visibility="hidden"/><rect class="hit" x="${pad.l}" y="${pad.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`);
+  const cx=el.querySelector('.cx'),hit=el.querySelector('.hit');
+  hit.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),xv=(e.clientX-r.left-pad.l)/iw*o.xMax;const p=pts.reduce((a,b)=>Math.abs(o.x(b)-xv)<Math.abs(o.x(a)-xv)?b:a);
+    cx.setAttribute('x1',X(o.x(p)));cx.setAttribute('x2',X(o.x(p)));cx.setAttribute('visibility','visible');tipEl.style.display='block';tipEl.innerHTML=o.tip(p);
+    tipEl.style.left=Math.max(0,Math.min(X(o.x(p))+12,W-tipEl.offsetWidth-4))+'px';tipEl.style.top=(pad.t+8)+'px';});
+  hit.addEventListener('pointerleave',()=>{tipEl.style.display='none';cx.setAttribute('visibility','hidden');});
+}
+function drawP(){const d=A.out.filter(o=>o.on);if(!d.length)return;
+  const ym=Math.max(1,Math.ceil(Math.max(...d.map(o=>o.P))*1.15));
+  lineChart($('pfig'),$('ptip'),{data:d,x:p=>p.h,xMax:Math.ceil(A.onH/6)*6||6,yMax:ym,xLab:'Hours from power-on',yLab:'MW',series:[{f:p=>p.P,c:'var(--heat)'}],
+    tip:p=>`<b>${fmt(p.h,1)} h</b><br>Power ${fmt(p.P,2)} MW<br>Voltage ${fmt(p.V)} V<br>Current ${fmt(p.I,1)} kA<br>Resistance ${fmt(p.R,2)} mΩ`});}
+function drawAT(){const d=A.out,xm=Math.ceil(d[d.length-1].h/24/5)*5;
+  lineChart($('tfig'),$('ttip'),{data:d,x:p=>p.h/24,xMax:xm,yMax:3600,xLab:'Days from power-on',yLab:'°C',
+    marks:[{x:A.onH/24,t:'off'}].concat(A.stripH?[{x:A.stripH/24,t:'strip'}]:[]),
+    series:[{f:p=>p.av,c:'var(--ink2)',w:1.5,dash:'2 3'},{f:p=>p.hot,c:'var(--heat)'},{f:p=>p.cold,c:'var(--mass)'}],
+    tip:p=>`<b>Day ${fmt(p.h/24,1)}</b><br><span style="color:var(--heat)">■</span> Hottest ${fmt(p.hot)} °C<br>Mean ${fmt(p.av)} °C<br><span style="color:var(--mass)">■</span> Coldest ${fmt(p.cold)} °C`});}
+const setMode=m=>{aMode=m;$('aPeak').setAttribute('aria-pressed',m==='peak');$('aTime').setAttribute('aria-pressed',m!=='peak');$('aSlideWrap').hidden=m==='peak';drawX();};
+$('aPeak').addEventListener('click',()=>setMode('peak'));$('aTime').addEventListener('click',()=>setMode('time'));
+$('aSlide').addEventListener('input',e=>{aFrame=+e.target.value;drawX();});
+
+try{const s=JSON.parse(localStorage.getItem('ag3-inputs')||'null');if(s)for(const k in s)if($(k)){if($(k).type==='checkbox')$(k).checked=!!s[k];else $(k).value=s[k];}}catch(e){}
+const read=()=>{const v={};for(const k in DEF){const el=$(k);if(el.type==='checkbox'){v[k]=el.checked?1:0;continue;}const x=parseFloat(el.value);v[k]=isFinite(x)?x:DEF[k];}return v;};
+const plantP=(u,y4,e4)=>({...u,y2:u.y2/100,b:u.b/100,y3:u.y3/100,y4:y4,e4:e4,y5a:u.y5a/100,y5b:u.y5b/100,c:u.c/100,cy:u.cy/100,y6:u.y6/100,y7:u.y7/100});
+const furnP=(u,tpa,sp)=>({L:u.fL,W:u.fW,Hc:u.fHc,tpa,hours:u.fhours,tau:u.ftau,Tin:u.fTin,Tamb:u.fTa,rho:u.frho,k:u.fk,cp0:u.fcp0*1000,cp1:u.fcp1,es:u.fes,ew:u.few,h:u.fh,fb:u.ffb,U:u.fU,tray:u.ftray,cpt:u.fcpt*1000,other:u.fo/100,sp:sp||[u.fs0,u.fs1,u.fs2],VM:u.fVM/100,E:u.fE*1000,A:u.fA,dHv:u.fdH*1000,w0:u.fw0,w1:u.fw1});
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+let V,R,F;
+function solve(){
+  V=read();try{localStorage.setItem('ag3-inputs',JSON.stringify(V));}catch(e){}
+  $('y4').disabled=$('e4').disabled=!!V.link;
+  runAcheson(V);$('e5').disabled=$('cycle').disabled=$('load').disabled=!!V.alink;
+  if(V.alink){V.e5=A.kwhT;V.cycle=A.cycleDays;V.load=A.mass;$('e5').value=Math.round(A.kwhT);$('cycle').value=fmt(A.cycleDays,1);$('load').value=fmt(A.mass,1);}
+  if(V.link){let y4=0.95,e4=352;
+    for(let i=0;i<5;i++){R=plant(plantP(V,y4,e4));F=simulate(furnP(V,R.carbIn));y4=F.yld;e4=F.kwhOut;}
+    R=plant(plantP(V,y4,e4));$('y4').value=fmt(y4*100,2).replace(/,/g,'');$('e4').value=Math.round(e4);
+  }else{R=plant(plantP(V,V.y4/100,V.e4));F=simulate(furnP(V,V.ftpa));}
+  renderPlant();renderFurnace();renderAcheson();
+}
+const col=u=>u>1?'var(--crit)':u>0.9?'var(--heat)':'var(--mass)';
+function renderPlant(){
+  const P=R.P,bt=R.bott;
+  if(view()==='plant')$('title').textContent=`${fmt(P)} t/yr of anode: ${bt.n.toLowerCase()} is the bottleneck at ${fmt(bt.util*100)}%`;
+  $('kpis').innerHTML=[[fmt(R.maxOut)+' t/yr','Plant maximum',`limited by ${bt.n.toLowerCase()}`],[fmt(R.kwh/P)+' kWh/t','Electricity per tonne',`${fmt(R.kwh/1e6,1)} GWh/yr`],['$'+fmt(R.costT/P),'Variable cost per tonne',`$${fmt(R.costT/1e6,1)}M per year`],[fmt(R.co2/P,1)+' t/t','CO₂ from electricity',`${fmt(R.co2/1000,1)} kt/yr`],[fmt(Math.ceil(R.furnNow))+' furnaces','Acheson furnaces in use',`${fmt(R.furnCap,1)} for ${fmt(V.cap5)} t/yr`]].map(([b,s,e])=>`<div class="kpi"><span>${s}</span><b>${b}</b><em>${e}</em></div>`).join('');
+  $('io').innerHTML=`<span>In: <b>${fmt(R.coke)}</b> t/yr coke + <b>${fmt(R.pitchB+R.pitchC)}</b> t/yr pitch</span><span>Overall yield <b>${fmt(R.yieldOverall*100,1)}%</b></span><span>Out: <b>${fmt(P)}</b> t/yr anode</span>`;
+  $('units').innerHTML=R.steps.map(s=>`<div class="unit${s.id==='gran'||s.id==='carb'?' route':''}"><div class="no">Step ${s.s}${s.id==='carb'&&V.link?'<span class="linked">linked to furnace model</span>':''}</div><h3>${s.n}</h3><dl><dt>In</dt><dd>${fmt(s.inp)}</dd><dt>Out</dt><dd>${fmt(s.out)}</dd><dt>Yield</dt><dd>${fmt(s.out/s.inp*100,1)}%</dd><dt>kWh/t anode</dt><dd>${fmt(s.kwh/P)}</dd></dl><div class="meter" role="img" aria-label="Utilization ${fmt(s.util*100)}%"><div style="width:${Math.min(100,s.util*100)}%;background:${col(s.util)}"></div></div><div class="ut"><span>${fmt(s.util*100)}% of ${fmt(s.cap)}</span>${s===bt?'<b style="color:var(--heat)">Bottleneck</b>':''}</div></div>`).join('')+`<div class="bypass">Direct route skips steps 3 and 4: <b>${fmt(R.DB)}</b> t/yr milled coke straight to graphitization (${fmt(100-V.x)}% of its feed)</div>`;
+  const em=Math.max(...R.steps.map(s=>s.kwh));
+  $('ebars').innerHTML=R.steps.map(s=>`<div class="row"><span>${s.n.replace(/ \(.*\)/,'')}</span><div class="bar"><div style="width:${s.kwh/em*100}%;background:var(--heat)"></div></div><span class="num">${fmt(s.kwh/P)}</span></div>`).join('');
+  $('enote').textContent=`Graphitization takes ${fmt(R.steps[3].kwh/R.kwh*100)}% of the plant's electricity. kWh per tonne of finished anode.`;
+  const C=[['Coke',R.cost.coke],['Pitch',R.cost.pitch],['Electricity',R.cost.power],['Other variable',R.cost.other]],cm=Math.max(...C.map(c=>c[1]));
+  $('cbars').innerHTML=C.map(([n,c])=>`<div class="row"><span>${n}</span><div class="bar"><div style="width:${c/cm*100}%;background:var(--mass)"></div></div><span class="num">$${fmt(c/P)}</span></div>`).join('')+`<div class="row"><b>Total</b><span></span><b class="num">$${fmt(R.costT/P)}</b></div>`;
+  $('ach').innerHTML=[["Output per furnace",fmt(R.perFurnace)+" t/yr"],["Cycles per furnace",fmt(365*V.avail/100/V.cycle,1)+" /yr"],["Graphite produced",fmt(R.steps[3].out)+" t/yr"],["Furnaces needed now",fmt(R.furnNow,1)],["Furnaces at capacity",fmt(R.furnCap,1)],["Power per furnace cycle",fmt(V.load*V.e5/1000)+" MWh"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  $('raw').innerHTML=[["Coke feed",R.coke],["Binder pitch (step 3)",R.pitchB],["Coating pitch (step 6)",R.pitchC],["Total in",R.coke+R.pitchB+R.pitchC],["Anode out",P],["Losses (volatiles, fines, rejects)",R.coke+R.pitchB+R.pitchC-P]].map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])} t/yr</td></tr>`).join('');
+  $('mb').innerHTML='<tr><th>Step</th><th>In (t/yr)</th><th>Out (t/yr)</th><th>Capacity</th><th>Use</th><th>MWh/yr</th></tr>'+R.steps.map(s=>`<tr><td>${s.s}. ${s.n}</td><td>${fmt(s.inp)}</td><td>${fmt(s.out)}</td><td>${fmt(s.cap)}</td><td>${fmt(s.util*100)}%</td><td>${fmt(s.kwh/1000)}</td></tr>`).join('');
+}
+function renderFurnace(){
+  const T=F.T,N=T.length,m=mean(T),surf=Math.max(T[0],T[N-1]),core=T[(N-1)/2],dev=m-V.fTt;
+  if(view()==='furnace')$('title').textContent=`Pusher furnace: discharge ${fmt(m)} °C, yield ${fmt(F.yld*100,1)}%, ${fmt(F.kwhFeed)} kWh/t`;
+  const winOk=F.winRate<=V.flim;
+  $('fkpis').innerHTML=[
+   [fmt(m)+' °C','Discharge mean',`<span class="${Math.abs(dev)<=10?'ok':'bad'}">${dev>=0?'+':''}${fmt(dev)} °C vs target</span>`],
+   [fmt(surf-core)+' °C','Surface minus core',`surface ${fmt(surf)}, core ${fmt(core)}`],
+   [fmt(F.tph*V.fhours)+' t/yr','Feed rate',V.link?'set by the plant flowsheet':'unlinked input'],
+   [fmt(F.yld*100,1)+'%','Step yield',`${fmt(F.Xf*100)}% of volatiles released`],
+   [fmt(F.winRate)+' °C/h','Heating rate in volatile window',`<span class="${winOk?'ok':'bad'}">${winOk?'within':'above'} ${fmt(V.flim)} °C/h limit</span>`],
+   [fmt(F.tot)+' kW','Total power',`${fmt(F.kwhFeed)} kWh/t feed`]
+  ].map(([b,s,e])=>`<div class="kpi"><span>${s}</span><b>${b}</b><em>${e}</em></div>`).join('');
+  const mx=Math.max(...F.zones.map(z=>z.total)),o=1+V.fo/100;
+  $('zbars').innerHTML=F.zones.map((z,i)=>{const w=x=>Math.max(0,x)*o/mx*100;return `<div class="row"><span>Zone ${i+1}</span><div class="sbar" title="charge ${fmt(z.load)} kW, volatiles ${fmt(z.vol,1)} kW, walls ${fmt(z.wall)} kW, trays ${fmt(z.tray)} kW"><div style="width:${w(z.load)}%;background:var(--heat)"></div><div style="width:${w(z.vol)}%;background:var(--crit)"></div><div style="width:${w(z.wall)}%;background:var(--mass)"></div><div style="width:${w(z.tray)}%;background:var(--ink2)"></div></div><span class="num">${fmt(z.total)} kW</span></div>`}).join('');
+  $('fops').innerHTML=[["Mass flow",fmt(F.tph,2)+" t/h"],["Furnace inventory",fmt(F.tph*V.ftau,1)+" t"],["Bed thickness",fmt(F.H*1000)+" mm"],["Travel speed",fmt(F.speed,2)+" m/h"],["Push interval",fmt(V.fpitch/F.speed*60,1)+" min"],["Average heating rate",fmt((m-V.fTin)/V.ftau,1)+" °C/h"],["Peak bulk heating rate",fmt(F.maxRate)+" °C/h"],["Energy per t carbonized",fmt(F.kwhOut)+" kWh/t"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const vz=F.zones.map(z=>z.volKgH),pk=F.prof.reduce((a,b)=>b.rel>a.rel?b:a);
+  $('vnote').textContent=`Off-gas load: zone 1 ${fmt(vz[0],1)} kg/h, zone 2 ${fmt(vz[1],1)} kg/h, zone 3 ${fmt(vz[2],1)} kg/h. Peak release at ${fmt(pk.x,1)} m, where the bulk is at ${fmt(pk.m)} °C. Size the off-gas extraction and afterburner for the zone with the highest load.`;
+  if(view()==='furnace'){drawStrip();drawT();drawV();}
+}
+const heat=t=>{const u=Math.max(0,Math.min(1,(t-300)/600));return `hsl(${28-u*18} ${70+u*25}% ${78-u*28}%)`;};
+function drawStrip(){
+  const s=$('strip'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pl=46,pr=16,iw=W-pl-pr,zw=iw/3,cnt=Math.min(40,Math.max(8,Math.round(iw/26))),bw=iw/cnt,sp=[V.fs0,V.fs1,V.fs2];
+  const z=[0,1,2].map(i=>`<rect x="${pl+i*zw}" y="14" width="${zw-2}" height="70" rx="4" fill="${heat(sp[i])}"/><text x="${pl+i*zw+zw/2}" y="34" text-anchor="middle" font-size="13" font-weight="600" fill="#1d2327">Zone ${i+1}</text><text x="${pl+i*zw+zw/2}" y="50" text-anchor="middle" font-size="13" fill="#1d2327">${fmt(sp[i])} °C</text>`).join('');
+  let b='';for(let i=0;i<cnt;i++){const p=F.prof[Math.min(F.prof.length-1,Math.round(i/cnt*(F.prof.length-1)))];b+=`<rect x="${pl+i*bw+1.5}" y="60" width="${bw-3}" height="20" rx="2" fill="${heat(p.m)}" stroke="rgb(0 0 0/.35)" stroke-width=".6"/>`;}
+  s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Furnace zones, charge coloured by temperature"><defs><clipPath id="fc"><rect x="${pl}" y="12" width="${iw}" height="74"/></clipPath></defs><rect x="${pl-4}" y="10" width="${iw+6}" height="78" rx="6" fill="none" stroke="var(--ink2)" stroke-width="2"/>${z}<g clip-path="url(#fc)"><g class="push" style="--step:${bw}px;animation:push 2.4s ease-in-out infinite">${b}</g></g><text x="${pl}" y="108" font-size="13" fill="var(--ink2)">Charge ${fmt(V.fTin)} °C</text><text x="${W-pr}" y="108" text-anchor="end" font-size="13" fill="var(--ink2)">Discharge</text></svg>`;
+}
+function chart(el,tipEl,series,yMax,yLab,extra,tipFn){
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const sm=W<520,pad={l:50,r:sm?16:88,t:26,b:42},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b,P=F.prof,L=V.fL;
+  const X=x=>pad.l+x/L*iw,Y=t=>pad.t+ih-(t/yMax)*ih;
+  const step=yMax/4;let g='';
+  for(let i=0;i<=4;i++){const t=i*step;g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${pad.l-8}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="var(--ink2)">${fmt(t,t<10&&t%1?1:0)}</text>`;}
+  const xs=sm?[0,L/3,2*L/3,L]:[0,5,10,15,20,25,30,35,40,45].filter(x=>x<=L);
+  xs.forEach(x=>g+=`<text x="${X(x)}" y="${H-24}" text-anchor="middle" font-size="12" fill="var(--ink2)">${fmt(x)}</text>`);
+  g+=`<text x="${pad.l+iw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--ink2)">Position from charge end (m)</text><text x="4" y="12" font-size="12" fill="var(--ink2)">${yLab}</text>`;
+  [1,2].forEach(i=>g+=`<line x1="${X(L*i/3)}" x2="${X(L*i/3)}" y1="${pad.t}" y2="${pad.t+ih}" stroke="var(--line)" stroke-dasharray="3 4"/>`);
+  const body=series.map(s=>s.d?`<path d="${s.d(X,Y)}" fill="${s.fill||'none'}" stroke="${s.c}" stroke-width="${s.w||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`:`<path d="${P.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(s.f(p)).toFixed(1)).join('')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''}/>`).join('');
+  el.querySelector('svg')?.remove();
+  el.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${yLab} along furnace">${g}${extra(X,Y,W,pad,sm)}${body}<line class="cx" y1="${pad.t}" y2="${pad.t+ih}" stroke="var(--ink2)" visibility="hidden"/><rect x="${pad.l}" y="${pad.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/></svg>`);
+  const cx=el.querySelector('.cx'),hit=el.querySelector('.hit');
+  hit.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left-pad.l)/iw*L;if(x<0||x>L)return;
+    const p=P.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);cx.setAttribute('x1',X(p.x));cx.setAttribute('x2',X(p.x));cx.setAttribute('visibility','visible');
+    tipEl.style.display='block';tipEl.innerHTML=`<b>${fmt(p.x,1)} m</b> · ${fmt(p.x/F.speed,1)} h in furnace<br>`+tipFn(p);tipEl.style.left=Math.min(X(p.x)+12,W-tipEl.offsetWidth-4)+'px';tipEl.style.top=(pad.t+8)+'px';});
+  hit.addEventListener('pointerleave',()=>{tipEl.style.display='none';cx.setAttribute('visibility','hidden');});
+}
+function drawT(){
+  const P=F.prof,last=P[P.length-1],sp=[V.fs0,V.fs1,V.fs2],L=V.fL;
+  const yMax=Math.ceil((Math.max(...P.map(p=>Math.max(p.sp,p.s)),V.fTt)+20)/200)*200;
+  chart($('fig'),$('tip'),[
+    {d:(X,Y)=>[0,1,2].map(i=>`${i?'L':'M'}${X(L*i/3)} ${Y(sp[i])}L${X(L*(i+1)/3)} ${Y(sp[i])}`).join(''),c:'var(--ink)',w:1},
+    {f:p=>p.m,c:'var(--ink2)',w:1.5,dash:'2 3'},{f:p=>p.s,c:'var(--heat)'},{f:p=>p.c,c:'var(--mass)'}],yMax,'°C',
+    (X,Y,W,pad,sm)=>{const ys=[last.s,last.m,last.c],gap=(ys[0]-ys[1])<14/(F.prof.length&&1)*yMax/($('fig').clientHeight-68);
+      return `<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(V.fTt)}" y2="${Y(V.fTt)}" stroke="var(--crit)" stroke-width="1.5" stroke-dasharray="6 5"/>`+(sm?'':[['Surface',last.s,gap?-6:0],['Mean',last.m,0],['Core',last.c,gap?6:0]].map(([n,v,dy])=>`<text x="${W-pad.r+6}" y="${Y(v)+4+dy}" font-size="12" fill="var(--ink)">${n} ${fmt(v)}</text>`).join(''));},
+    p=>`Setpoint ${fmt(p.sp)} °C<br><span style="color:var(--heat)">■</span> Surface ${fmt(p.s)} °C<br>Mean ${fmt(p.m)} °C<br><span style="color:var(--mass)">■</span> Core ${fmt(p.c)} °C<br>Volatiles released ${fmt(p.X*100)}%`);
+}
+function drawV(){
+  const P=F.prof,mx=Math.max(...P.map(p=>p.rel||0),0.01),nice=[0.2,0.5,1,2,4,5,8,10,20,40,50,100].find(n=>n>=mx*1.1)||mx*1.2;
+  chart($('vfig'),$('vtip'),[{d:(X,Y)=>'M'+X(0)+' '+Y(0)+P.map(p=>'L'+X(p.x).toFixed(1)+' '+Y(p.rel||0).toFixed(1)).join('')+'L'+X(P[P.length-1].x)+' '+Y(0)+'Z',c:'var(--crit)',fill:'color-mix(in srgb,var(--crit) 22%,transparent)'}],nice,'kg/h per m',()=>'',p=>`Release ${fmt(p.rel||0,2)} kg/h per m<br>Bulk mean ${fmt(p.m)} °C<br>Released so far ${fmt(p.X*100)}%`);
+}
+function tune(){
+  const v=read(),base=[v.fs0,v.fs1,v.fs2],tpa=V.link?R.carbIn:v.ftpa;let lo=-400,hi=400,m=0;
+  for(let it=0;it<26;it++){m=(lo+hi)/2;const r=simulate(furnP(v,tpa,base.map(x=>x+m)));if(mean(r.T)<v.fTt)lo=m;else hi=m;}
+  base.forEach((x,i)=>$('fs'+i).value=Math.round(x+m));
+  $('tunemsg').textContent=`All three setpoints shifted by ${m>=0?'+':''}${fmt(m)} °C to reach a ${fmt(v.fTt)} °C discharge mean.`;solve();
+}
+const view=()=>location.hash==='#furnace'?'furnace':location.hash==='#acheson'?'acheson':'plant';
+function route(){const v=view();['plant','furnace','acheson'].forEach(x=>{$('v-'+x).hidden=x!==v;$('t-'+x).removeAttribute('aria-current');});$('t-'+v).setAttribute('aria-current','page');
+  $('sub').innerHTML=v==='acheson'?'Batch Acheson graphitization furnace, solved as a 2D cross-section through a full run: Joule heating in the crucible and resistor pack within transformer voltage and current limits, heat flow into the insulation, cover strip and cooling to unload. Results feed step 5 of the plant flowsheet. Values marked <span class="as">A</span> are assumptions.':v==='plant'?'Flowsheet from milling to finished anode powder: mass balance worked back from your output target, energy, capacity use, Acheson furnace count and variable cost. Step 4 is solved together with the pusher furnace model. Values marked <span class="as">A</span> are my assumptions to replace with plant data.':'Your 3-zone electric pusher furnace, fed at the rate the plant flowsheet needs. The charge bed is solved in 1D transient conduction with first-order binder devolatilization, giving temperatures, volatile release, step yield and zone power. Values marked <span class="as">A</span> are assumptions.';
+  if(R){renderPlant();renderFurnace();renderAcheson();}}
+let deb;const later=()=>{clearTimeout(deb);deb=setTimeout(solve,150);};
+$('f').addEventListener('input',later);$('ff').addEventListener('input',later);$('af').addEventListener('input',later);
+$('max').addEventListener('click',()=>{for(let i=0;i<3;i++){$('target').value=Math.floor(R.maxOut);solve();}});
+$('reset').addEventListener('click',()=>{for(const k in DEF){const el=$(k);if(el.type==='checkbox')el.checked=!!DEF[k];else el.value=DEF[k];}$('tunemsg').textContent='';solve();});
+$('tune').addEventListener('click',tune);
+$('copy').addEventListener('click',async()=>{const csv='step,in_t_yr,out_t_yr,capacity_t_yr,utilization_pct,MWh_yr\n'+R.steps.map(s=>[s.s+' '+s.n,s.inp.toFixed(0),s.out.toFixed(0),s.cap,(s.util*100).toFixed(1),(s.kwh/1000).toFixed(0)].join(',')).join('\n');
+  try{await navigator.clipboard.writeText(csv);$('copied').textContent='Copied.';}catch(e){$('copied').textContent='Copy was blocked by the browser.';}});
+window.addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{if(F&&view()==='furnace'){drawStrip();drawT();drawV();}if(A&&view()==='acheson'){drawX();drawP();drawAT();}});ro.observe($('v-furnace'));ro.observe($('v-acheson'));
+solve();route();
+}
+
+</script>
+</body>
+</html>
