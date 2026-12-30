@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Racquet Buddy app</title>
+<meta name="claude:search" content="Phone app prototype for a smart tennis and badminton coach. Start a session to see simulated hits land on the strings with speed, grip and coaching cues, then read the report, follow a drill and track the score over time. Court-coloured mobile interface with a large racquet head.">
+<meta name="theme-color" content="#1f5f99"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Racquet Buddy">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10161b);--ink:light-dark(#14202a,#e9eef1);--ink2:light-dark(#54626d,#a5b1ba);--rule:light-dark(#d9dfe3,#2c3740);--soft:light-dark(#f1f4f5,#1a242d);--court:light-dark(#1f5f99,#17466f);--mark:light-dark(#1f5f99,#6db1ec);--ball:#dbe64c;--read:light-dark(#c2410c,#ff8a4c);--good:light-dark(#0b7a43,#4fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.badminton{--court:light-dark(#14694c,#0f4c38);--mark:light-dark(#14694c,#5cc7a0)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--court);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:750;font-stretch:90%;line-height:1.1}h1{font-size:26px}h2{font-size:21px}h3{font-size:16px}
+.s{color:var(--ink2);font-size:14px}[hidden]{display:none!important}
+button,select{font:650 16px Archivo,sans-serif;min-height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}select{width:100%}
+.go{background:var(--ball);color:#14202a;border-color:var(--ball);width:100%;min-height:56px;font-size:18px}
+:is(button,select,a,input):focus-visible{outline:3px solid var(--read);outline-offset:2px}a{color:var(--mark)}
+#desk{height:100%;display:flex;justify-content:center;align-items:center;gap:56px}
+#side{display:none;color:#fff;max-width:340px}#side p{margin:12px 0}#side a{color:#fff}
+#app{position:relative;width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:620px){#app{width:390px;height:min(844px,calc(100% - 32px));border-radius:44px;border:10px solid #0b1116;box-shadow:0 24px 60px #0006}}
+@media(min-width:860px){#side{display:block}}
+.pad{padding:18px 18px 24px}.pad>*+*{margin-top:14px}.top{padding-top:calc(18px + env(safe-area-inset-top,0px))}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="tennis"><div id="desk">
+<div id="side"><h1>Racquet Buddy, on your phone</h1><p>A working app prototype. Start a session, read the report, then follow the drill.</p><p>No sensor is attached: a physics model plays the shots, and the app sees only the sensor readings.</p><p><a href="https://praful0007.github.io/racquet-buddy/">See the engineering model</a></p></div>
+<div id="app"><div id="main">
+
+<style>
+#play{min-height:100%;background:var(--court);color:#fff;display:flex;flex-direction:column}
+#play .s{color:#fffc}.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.chip::before{content:"";width:9px;height:9px;border-radius:9px;background:var(--ball)}
+.icon{width:48px;padding:0;background:none;border-color:#fff8;color:#fff;display:grid;place-items:center}
+#bed{flex:1 1 250px;min-height:210px;width:100%;margin:6px 0!important}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid #fff6;padding-top:12px}.nums b{display:block;font:750 31px/1 Archivo,sans-serif;font-stretch:80%;white-space:nowrap}.nums span{font-size:13px}
+#cue{background:#fff;color:#14202a;border-radius:12px;padding:12px 14px;min-height:72px}#cue b{display:block;font-size:19px;line-height:1.2}#cue span{font-size:14px;color:#54626d}
+#bar{height:5px;border-radius:5px;background:#fff4;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--ball);transition:width .3s}
+@media(max-height:720px){#play .pad{padding-block:12px}#play .pad>*+*{margin-top:9px}#bed{min-height:130px}#cue{min-height:64px;padding:9px 12px}.nums b{font-size:26px}}
+@keyframes pop{from{r:9px;opacity:0}to{opacity:1}}.new{animation:pop .3s ease-out}
+</style>
+<section id="play"><div class="pad top" style="flex:1;display:flex;flex-direction:column">
+<div class="row"><div><h1 id="ptitle">Ready to play</h1><p class="chip" id="pstat">Demo sensor connected</p></div><button class="icon" id="set" aria-label="Settings"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h9M17 6h2M3 16h2M10 16h9"/><circle cx="14.5" cy="6" r="2.5"/><circle cx="7.5" cy="16" r="2.5"/></svg></button></div>
+<svg id="bed" role="img" aria-label="Where your hits landed on the strings"></svg>
+<div class="nums" id="live"></div><div id="bar"><i></i></div>
+<div id="cue" role="status"></div>
+<div class="row"><button class="go" id="start">Start session</button><button id="end" hidden style="min-height:56px;flex:none">Finish</button></div>
+</div></section>
+
+<style>
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:16px}.score>b{font:780 72px/.9 Archivo,sans-serif;font-stretch:78%;color:var(--mark)}
+.bars div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 44px;gap:10px;align-items:center;padding:7px 0;font-size:15px}.bars i{display:block;height:12px;background:var(--rule);border-radius:0 3px 3px 0}.bars u{display:block;height:100%;background:var(--mark);border-radius:inherit}.bars b{text-align:right}
+.map{background:var(--court);border-radius:14px;padding:10px}.map svg{display:block;width:100%;height:230px}
+.shot{background:var(--soft);border-radius:14px;padding:12px 14px}.shot svg.t{width:100%;height:96px;display:block;margin-top:8px}.shot dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 0}.shot dt{font-size:13px;color:var(--ink2)}.shot dd{margin:0;font-weight:700}
+.sq{width:48px;padding:0}
+</style>
+<section id="report" hidden><div class="pad top">
+<div class="row"><h1>Session report</h1><span class="s" id="rwhen"></span></div>
+<div class="score"><b id="rscore"></b><div><h2 id="rhead"></h2><p class="s" id="rsub"></p></div></div>
+<div class="map"><svg id="rbed" aria-label="Hits on the strings. Tap a hit to inspect it."></svg></div>
+<div class="shot"><div class="row"><button class="sq" id="prev" aria-label="Previous shot">&lsaquo;</button><h3 id="sname"></h3><button class="sq" id="next" aria-label="Next shot">&rsaquo;</button></div><dl id="sdl"></dl><svg class="t" id="trace" role="img" aria-label="Grip force through the shot"></svg><p class="s" id="snote"></p></div>
+<div class="bars" id="rbars"></div>
+<button class="go" id="todrill">See what to work on</button>
+<p class="s">Score: half centred hits, the rest a steady and relaxed grip. The weighting is a starting point, to be tuned with coaches.</p>
+</div></section>
+
+<style>
+.focus{background:var(--court);color:#fff;border-radius:16px;padding:18px}.focus p{margin-top:8px}.focus .aim{margin-top:14px;padding-top:12px;border-top:1px solid #fff6;font-weight:650}
+ol{margin:0;padding:0;list-style:none}ol li{border-bottom:1px solid var(--rule)}ol label{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 0;cursor:pointer}ol input{width:24px;height:24px;flex:none;accent-color:var(--mark)}
+</style>
+<section id="coach" hidden><div class="pad top">
+<h1>Your coach</h1><div class="focus"><p class="s" style="color:#fffc;margin:0">Work on this next</p><h2 id="cname"></h2><p id="cwhy"></p><p class="aim" id="caim"></p></div>
+<h2>The drill</h2><ol id="steps"></ol><button class="go" id="drill">Play the drill</button>
+<p class="s">In this demo the simulated player improves after practice, so you can see how progress would look.</p>
+</div></section>
+
+<style>#chart{width:100%;height:210px;display:block}#chart text{font:13px Archivo,sans-serif;fill:var(--ink2)}.hist button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:10px 0;font-weight:500}.hist b{font:750 26px/1 Archivo,sans-serif;font-stretch:80%;color:var(--mark)}.hist strong{display:block}</style>
+<section id="progress" hidden><div class="pad top">
+<h1>Progress</h1><h2 id="phead"></h2><svg id="chart" role="img" aria-label="Score for each session"></svg><div class="hist" id="hist"></div>
+<p class="s">Sessions marked sample are simulated. Your own are saved in this browser only.</p><button id="clear">Clear my sessions</button>
+</div></section>
+</div>
+
+<style>
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;background:none;min-height:60px;padding:6px 0;font-size:13px;color:var(--ink2);display:grid;place-items:center;align-content:center;gap:3px}nav button[aria-current]{color:var(--mark)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#shade{position:absolute;inset:0;background:#0008;display:flex;align-items:flex-end;z-index:3}#sheet{background:var(--bg);width:100%;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(min-width:620px){nav{padding-inline:12px}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#sheet label{display:block;font-size:15px}#sheet select{margin-top:4px}
+</style>
+<nav aria-label="Main">
+<button data-v="play"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="14.5" cy="8.5" rx="5.5" ry="6.5" transform="rotate(35 14.5 8.5)"/><path d="M10.4 13.8 4 21"/></svg>Play</button>
+<button data-v="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg>Report</button>
+<button data-v="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Coach</button>
+<button data-v="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9M15 6h6v6"/></svg>Progress</button></nav>
+<div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shh"><div class="pad"><div class="row"><h2 id="shh">Settings</h2><button id="done">Done</button></div>
+<div class="seg" id="sport"><button data-s="tennis">Tennis</button><button data-s="badminton">Badminton</button></div>
+<label>Stroke to practise<select id="stroke"></select></label>
+<label>Simulated player<select id="player"><option value="loose">Loosens grip before contact</option><option value="tip">Hits towards the tip</option><option value="tense">Squeezes the whole time</option><option value="solid">No clear fault</option></select></label>
+<p class="s">The player setting is for this demo only. With a real sensor, you would be the player.</p></div></div></div>
+</div></div>
+
+<script src="engine.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{SPORTS}=RB,mph=v=>Math.round(v*2.237),pc=v=>Math.round(v*100)+'%',N=20;
+const HW={gyro:4000,acc:200,fs:960,mass:.02,at:'butt',cal:1};
+const HABIT={loose:{c:[0,0],s:.24,base:20,peak:60,loosen:.45},tip:{c:[.55,0],s:.2,base:20,peak:60,loosen:0},tense:{c:[0,0],s:.24,base:62,peak:85,loosen:0},solid:{c:[0,0],s:.17,base:20,peak:60,loosen:0}};
+const FIX={
+ loose:{n:'Hold your grip through contact',w:'Your hand relaxes just before the hit, so the face can turn.',aim:'Aim: loosening on fewer than 1 in 5 shots',t:m=>m.loose<.2,cue:'Hold the grip',steps:['10 shadow swings, light squeeze from forward swing to finish','10 slow hits, keep the squeeze past contact','10 hits at normal pace']},
+ tip:{n:'Bring contact back to the centre',w:'Hits land near the tip, where the racquet has least weight behind them.',aim:'Aim: half of your hits in the centre',t:m=>m.centre>=.5,cue:'Meet it closer in',steps:['10 drop feeds, catch with your free hand to find the distance','10 drop feeds at half speed','10 hits at normal pace']},
+ tense:{n:'Relax before the swing',w:'You are squeezing hard long before contact.',aim:'Aim: a tight early grip on fewer than 1 in 5 shots',t:m=>m.tense<.2,cue:'Relax your hand',steps:['Shake out your hand, then 10 loose shadow swings','10 slow hits, tighten only as you hit','10 hits at normal pace, resting your hand in between']},
+ off:{n:'Find the centre more often',w:'Hits are spread around the strings with no single pattern.',aim:'Aim: half of your hits in the centre',t:m=>m.centre>=.5,cue:'Watch it onto the strings',steps:['10 half-speed hits, watching contact','10 more, calling out where each hit landed','10 hits at normal pace']},
+ solid:{n:'Keep it up and add pace',w:'Centred hits and a steady grip. Nothing stands out.',aim:'Aim: keep the score above 80',t:m=>m.score>=80,cue:'Clean',steps:['10 hits at normal pace','10 hits a little faster','10 hits aiming at one target']}};
+let S={sport:'tennis',stroke:'forehand',player:'loose',skill:{}},sp,mine=[],list=[],cur=null,sel=0,live=null,timer,view='play',ticks={};
+try{const d=JSON.parse(localStorage.getItem('rb-app')||'{}');if(d.S&&SPORTS[d.S.sport]&&HABIT[d.S.player])S={...S,...d.S};if(Array.isArray(d.mine))mine=d.mine}catch{}
+const save=()=>{try{localStorage.setItem('rb-app',JSON.stringify({S,mine:mine.slice(-12)}))}catch{}};
+
+/* One simulated hit. Only the estimate is kept: the app never sees the true shot. */
+function hit(u,player,ease){
+  const h=HABIT[player],k=1-ease,st=sp.strokes[S.stroke];
+  const g={base:(20+(h.base-20)*k)*(1+.12*u.n()),lead:0,loosen:Math.max(0,h.loosen*k*(1+.25*u.n()))};g.peak=Math.max(g.base,h.peak*(1+.1*u.n()));
+  const r=RB.shot(sp,S.stroke,st[1]*(1+.05*u.n()),st[3]*(1+.25*u.n()),RB.randomHit(sp,u,[h.c[0]*k,0],h.s-.05*ease),g,HW,u),e=r.est,f=[];
+  for(let t=-.2;t<.08;t+=.01){let i=r.samples.t.findIndex(q=>q>=t);f.push(Math.round(r.samples.f[i<0?r.samples.f.length-1:i]))}
+  return{x:+(e.x-sp.head.x).toFixed(4),y:+e.y.toFixed(4),V:+e.V.toFixed(1),grip:Math.round(e.grip),drop:+e.drop.toFixed(2),before:Math.round(e.before),f,z:RB.zone(sp,e.x,e.y)};
+}
+const fault=e=>e.drop>.2?'loose':e.before>45?'tense':e.z==='tip'?'tip':e.z==='centre'?null:'off';
+function measure(E){
+  const sh=f=>E.filter(f).length/E.length,m={centre:sh(e=>e.z==='centre'),tip:sh(e=>e.z==='tip'),loose:sh(e=>e.drop>.2),tense:sh(e=>e.before>45),V:E.reduce((a,e)=>a+e.V,0)/E.length};
+  m.score=Math.round(50*m.centre+30*(1-m.loose)+20*(1-m.tense));
+  const q={loose:m.loose/.35,tense:m.tense/.35,tip:m.tip/.4,off:(1-m.centre-m.tip)/.65};m.top=Object.keys(q).reduce((a,b)=>q[b]>q[a]?b:a);if(q[m.top]<1)m.top='solid';return m;
+}
+const make=(E,when,extra)=>({E,m:measure(E),when,sport:S.sport,stroke:sp.strokes[S.stroke][0],...extra});
+function samples(){const now=Date.now();return[0,.04,0,.1,.12].map((e,i)=>{const u=RB.rng(400+i*17);return make(Array.from({length:N},()=>hit(u,S.player,e)),now-(5-i)*3*864e5,{sample:1})})}
+const skill=()=>S.skill[S.sport+S.player]||.12;
+const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+
+/* Strings, drawn with the tip at the top as you would hold it */
+function bed(el,E,o={}){
+  const a=sp.head.a*100,b=sp.head.b*100,th=S.sport==='badminton',fr=th?.9:1.9;let g='';
+  for(let x=-b+1.2;x<b;x+=1.6)g+=`M${x} ${-a}V${a}`;for(let y=-a+1.2;y<a;y+=1.7)g+=`M${-b} ${y}H${b}`;
+  const id=el.id+'c',bot=a+(o.neck?7:2.5);
+  el.setAttribute('viewBox',`${-b-8} ${-a-3} ${2*b+16} ${a+3+bot}`);
+  el.innerHTML=`<defs><clipPath id="${id}"><ellipse rx="${b}" ry="${a}"/></clipPath></defs>
+  ${o.neck?(th?`<path d="M0 ${a}V${bot}" stroke="#14202a" stroke-width="1"/>`:`<path d="M${-b*.62} ${a*.8}C${-b*.4} ${a+2} -1.5 ${a+4} -1.3 ${bot}M${b*.62} ${a*.8}C${b*.4} ${a+2} 1.5 ${a+4} 1.3 ${bot}" stroke="#14202a" stroke-width="2" fill="none"/>`):''}
+  <ellipse rx="${b}" ry="${a}" fill="#0002"/><path clip-path="url(#${id})" d="${g}" stroke="#fff" stroke-width=".13" opacity=".55"/>
+  <ellipse rx="${b*.36}" ry="${a*.36}" fill="#fff2" stroke="#fff" stroke-width=".25" stroke-dasharray=".9 .6"/>
+  <ellipse rx="${b+fr/2}" ry="${a+fr/2}" fill="none" stroke="#14202a" stroke-width="${fr}"/><path d="M${-b*.75} ${-a*.78}A${b+fr*.6} ${a+fr*.6} 0 0 1 ${b*.6} ${-a*.9}" fill="none" stroke="#fff" stroke-width=".25" opacity=".6"/>
+  ${E.map((e,i)=>{const big=i===o.sel;return`<circle data-i="${i}" cx="${e.y*100}" cy="${-e.x*100}" r="${big?(th?1.15:1.7):(th?.65:.95)}" fill="${big?'#fff':'#dbe64c'}" stroke="${big?'#ff5a1f':'#14202a'}" stroke-width="${big?.5:.16}" opacity="${o.fade&&!big?.6:1}" ${big&&o.pop?'class="new"':''}/>`}).join('')}`;
+}
+const nums=e=>$('live').innerHTML=[[e?mph(e.V):'0','mph swing'],[e?e.grip:'0','N grip'],[live?live.E.length+'/'+N:N,'shots']].map(q=>`<div><b>${q[0]}</b><span>${q[1]}</span></div>`).join('');
+const say=(b,s)=>$('cue').innerHTML=`<b>${b}</b><span>${s}</span>`;
+
+function idle(){clearInterval(timer);live=null;$('ptitle').textContent='Ready to play';$('pstat').textContent='Demo sensor connected';$('start').textContent='Start session';$('end').hidden=true;$('bar').firstChild.style.width=0;bed($('bed'),[],{neck:1});nums();say(sp.strokes[S.stroke][0]+' practice',`${N} shots. You get a cue when a habit repeats.`)}
+function step(){
+  const e=hit(live.u,S.player,live.ease);live.E.push(e);const E=live.E,f=fault(e),last=E.slice(-4).map(fault),rep=last.filter(x=>x===f).length;
+  bed($('bed'),E,{neck:1,sel:E.length-1,fade:1,pop:1});nums(e);$('bar').firstChild.style.width=E.length/N*100+'%';
+  const spot={centre:'Centre hit',tip:'Hit near the tip',throat:'Hit near the throat',side:'Hit off to one side'}[e.z];
+  if(!f)say('Clean',spot+', steady grip');else if(rep>=2)say(FIX[f].cue,f==='loose'?`Grip fell ${pc(e.drop)} before contact`:f==='tense'?`Already at ${e.before} N before the swing`:spot);else say(spot,f==='loose'||f==='tense'?'Watching your grip':'Keep going');
+  if(E.length>=N)finish();
+}
+function run(){clearInterval(timer);timer=setInterval(step,1300)}
+function begin(drill){live={E:[],u:RB.rng(Date.now()%1e9),ease:Math.min(.9,skill()+(drill?.4:0)),drill};go('play');$('ptitle').textContent=drill?'Drill':sp.strokes[S.stroke][0]+' session';$('pstat').textContent='Reading simulated shots';$('start').textContent='Pause';$('end').hidden=false;step();run()}
+function finish(){
+  clearInterval(timer);const E=live.E,d=live.drill;if(E.length<5){idle();say('Session not saved','Play at least 5 shots for a report.');return}
+  cur=make(E,Date.now(),d?{drill:d.k,ok:FIX[d.k].t(measure(E))}:{});if(d)S.skill[S.sport+S.player]=Math.min(.9,skill()+.25);
+  mine.push(cur);save();rebuild();sel=E.length-1;ticks={};idle();go('report');
+}
+$('start').onclick=()=>{if(!live)begin();else if(timer){clearInterval(timer);timer=0;$('start').textContent='Resume';$('pstat').textContent='Paused'}else{$('start').textContent='Pause';$('pstat').textContent='Reading simulated shots';run()}};
+$('end').onclick=finish;
+
+function report(){
+  const m=cur.m,F=FIX[m.top];$('rwhen').textContent=(cur.sample?'Sample, ':'')+day(cur.when);$('rscore').textContent=m.score;
+  $('rhead').textContent=cur.drill?(cur.ok?'Drill goal met':'Drill goal not met yet'):F.n;$('rsub').textContent=`${cur.stroke}, ${cur.E.length} shots, ${mph(m.V)} mph average head speed`;
+  $('rbars').innerHTML=[['Centred hits',m.centre],['Hits near the tip',m.tip],['Grip loosened',m.loose],['Tight early grip',m.tense]].map(q=>`<div><span>${q[0]}</span><i><u style="width:${q[1]*100}%"></u></i><b>${pc(q[1])}</b></div>`).join('');inspect();
+}
+function inspect(){
+  const E=cur.E;sel=Math.max(0,Math.min(E.length-1,sel));const e=E[sel],mx=Math.max(80,...e.f),X=i=>i/(e.f.length-1)*300,Y=v=>78-v/mx*70,c=X(20);
+  bed($('rbed'),E,{sel});$('sname').textContent=`Shot ${sel+1} of ${E.length}`;$('prev').disabled=!sel;$('next').disabled=sel===E.length-1;
+  $('sdl').innerHTML=[['Head speed',mph(e.V)+' mph'],['Hit',{centre:'Centre',tip:'Near tip',throat:'Near throat',side:'Off side'}[e.z]],['Grip',e.grip+' N']].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('');
+  $('trace').setAttribute('viewBox','0 0 300 96');$('trace').innerHTML=`<path d="M0 78H300" stroke="var(--rule)"/><path d="M${c} 4V78" stroke="var(--ink2)" stroke-dasharray="3 3"/><path d="M${e.f.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="var(--mark)" stroke-width="2.5"/><text x="${c}" y="93" text-anchor="middle" font-size="12" fill="var(--ink2)">Contact</text><text y="93" font-size="12" fill="var(--ink2)">Grip force</text>`;
+  const f=fault(e);$('snote').textContent=!f?'Clean hit with a steady grip.':f==='loose'?`Grip fell ${pc(e.drop)} just before contact.`:f==='tense'?`Already squeezing at ${e.before} N before the swing.`:'Grip was fine. Contact was away from the centre.';
+}
+$('prev').onclick=()=>{sel--;inspect()};$('next').onclick=()=>{sel++;inspect()};
+$('rbed').onclick=ev=>{const s=$('rbed'),q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(s.getScreenCTM().inverse());let b=9;cur.E.forEach((e,i)=>{const d=Math.hypot(e.y*100-q.x,-e.x*100-q.y);if(d<b){b=d;sel=i}});if(b<4)inspect()};
+$('todrill').onclick=()=>go('coach');
+
+function coach(){const k=cur.m.top,F=FIX[k];$('cname').textContent=F.n;$('cwhy').textContent=F.w;$('caim').textContent=F.aim;
+  $('steps').innerHTML=F.steps.map((s,i)=>`<li><label><input type="checkbox" id="st${i}" ${ticks[i]?'checked':''}><span>${s}</span></label></li>`).join('');F.steps.forEach((_,i)=>$('st'+i).onchange=e=>ticks[i]=e.target.checked)}
+$('drill').onclick=()=>begin({k:cur.m.top});
+
+function progress(){
+  const L=list,W=354,H=210,X=i=>L.length<2?W/2:34+i/(L.length-1)*(W-56),Y=v=>14+(100-v)/100*(H-46),d=L[L.length-1].m.score-L[0].m.score;
+  $('phead').textContent=d>0?`Up ${d} points over ${L.length} sessions`:d<0?`Down ${-d} points over ${L.length} sessions`:`Level over ${L.length} sessions`;
+  $('chart').setAttribute('viewBox',`0 0 ${W} ${H}`);$('chart').innerHTML=[0,50,100].map(v=>`<path d="M30 ${Y(v)}H${W}" stroke="var(--rule)"/><text x="24" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+`<path d="M${L.map((s,i)=>X(i)+' '+Y(s.m.score)).join('L')}" fill="none" stroke="var(--mark)" stroke-width="2.5"/>`+L.map((s,i)=>`<circle cx="${X(i)}" cy="${Y(s.m.score)}" r="5" fill="${s.sample?'var(--bg)':'var(--mark)'}" stroke="var(--mark)" stroke-width="2"/>`).join('')+`<text x="${X(0)}" y="${H-8}">${day(L[0].when)}</text><text x="${W-4}" y="${H-8}" text-anchor="end">${day(L[L.length-1].when)}</text>`;
+  $('hist').innerHTML=L.map((s,i)=>`<button data-i="${i}"><b>${s.m.score}</b><span><strong>${s.drill?'Drill':'Session'}, ${s.stroke.toLowerCase()}</strong><span class="s">${day(s.when)}${s.sample?', sample':''}</span></span><span class="s">${pc(s.m.centre)} centred</span></button>`).reverse().join('');
+  $('clear').hidden=!mine.length;
+}
+$('hist').onclick=e=>{const b=e.target.closest('button');if(b){cur=list[+b.dataset.i];sel=0;go('report')}};
+$('clear').onclick=()=>{mine=[];S.skill={};save();rebuild();cur=list[list.length-1];progress()};
+
+function go(v){if(v!=='play'&&live){clearInterval(timer);timer=0;$('start').textContent='Resume';$('pstat').textContent='Paused'}view=v;for(const i of['play','report','coach','progress'])$(i).hidden=i!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('main').scrollTop=0;({report,coach,progress})[v]?.()}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+function rebuild(){list=[...samples(),...mine.filter(s=>s.sport===S.sport&&s.E&&s.m)]}
+function apply(){sp=SPORTS[S.sport];if(!sp.strokes[S.stroke])S.stroke=Object.keys(sp.strokes)[0];document.body.className=S.sport;
+  $('stroke').innerHTML=Object.entries(sp.strokes).map(([k,s])=>`<option value="${k}">${s[0]}</option>`).join('');$('stroke').value=S.stroke;$('player').value=S.player;
+  document.querySelectorAll('#sport button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sport));rebuild();cur=list[list.length-1];sel=0;ticks={};save();idle()}
+$('sport').onclick=e=>{const b=e.target.closest('button');if(b){S.sport=b.dataset.s;apply()}};
+$('stroke').onchange=e=>{S.stroke=e.target.value;apply()};$('player').onchange=e=>{S.player=e.target.value;apply()};
+const shut=()=>{$('shade').hidden=true;$('set').focus()};$('set').onclick=()=>{if(live&&timer)$('start').click();$('shade').hidden=false;$('done').focus()};$('done').onclick=shut;$('shade').onclick=e=>{if(e.target===$('shade'))shut()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shade').hidden)shut()});
+apply();const h=location.hash.slice(1);go(['report','coach','progress'].includes(h)?h:'play');
+}
+</script></body></html>

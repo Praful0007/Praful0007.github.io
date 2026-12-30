@@ -2,7 +2,7 @@
 
 A physics and sensor model of a smart racquet coach for tennis and badminton. It simulates a hit, produces the readings a sensor on the racquet would give, and works back from those readings to where the ball landed and what to coach.
 
-**[Open the live model](https://praful0007.github.io/racquet-buddy/)**
+**[Open the live model](https://praful0007.github.io/racquet-buddy/)** · **[Open the phone app](https://praful0007.github.io/racquet-buddy/app.html)**
 
 Racquet Buddy began as a team product concept in a Rice University course. This model is my extension of it: I wanted to know whether the hardware in the pitch could deliver what it promised.
 
@@ -30,6 +30,10 @@ Ranges run from the worst stroke to the best.
 2. **Virtual sensor:** rotation, shock and grip force, with noise, limited range, sampling and hand mass.
 3. **Estimate:** the jumps in motion at contact give the impact point. A ridge regression trained on 200 known hits then corrects for the racquet and sensor.
 4. **Coaching:** simple rules find a loosening grip, early squeezing, off-centre contact or fading speed.
+
+## Phone app
+
+`app.html` is a working prototype of the player's app: live play, a session report, a coach with drills, and progress over time. It uses the same engine and sees only the sensor estimates. The shots, the player and the sample history are simulated, and no sensor is connected. Your own sessions are saved in your browser. On a phone, use the browser's Add to Home Screen option to open it like an app.
 
 ## Limits
 
