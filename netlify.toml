@@ -1,0 +1,4 @@
+# The site is plain HTML, so Netlify serves the repository as it is.
+[build]
+  command = ""
+  publish = "."

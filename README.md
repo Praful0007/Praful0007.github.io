@@ -2,7 +2,9 @@
 
 ## 👋 Welcome to My GitHub Portfolio
 
-I'm Prafull Suresh Lokhande, an engineering management graduate student at Rice University with a passion for sustainable product and process innovation. My background blends mechanical engineering, data-driven manufacturing, and leadership development, with hands-on experience in graphite purification, carbon black production, and quality improvement.
+**[See my portfolio website](https://prafullsureshlokhande.netlify.app/)**
+
+I'm Prafull Suresh Lokhande, an engineering management graduate of Rice University with a passion for sustainable product and process innovation. My background blends mechanical engineering, data-driven manufacturing, and leadership development, with hands-on experience in graphite purification, carbon black production, and quality improvement.
 
 ## ✨ Expression
 
