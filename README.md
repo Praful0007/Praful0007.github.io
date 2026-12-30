@@ -1,52 +1,50 @@
 
 
+## 👋 Welcome to My GitHub Portfolio
 
-👋 Welcome to My GitHub Portfolio
 I'm Prafull Suresh Lokhande, an engineering management graduate student at Rice University with a passion for sustainable product and process innovation. My background blends mechanical engineering, data-driven manufacturing, and leadership development, with hands-on experience in graphite purification, carbon black production, and quality improvement.
 
+## ✨ Expression
 
-✨ Expression
 I believe in aligning technology with sustainability through thoughtful design, continuous improvement, and collaborative leadership. My journey spans from optimizing industrial processes to mentoring peers and contributing to innovation challenges.
 
+## 🛠️ Projects
 
-🛠️ Projects
-
-[Synthetic Graphite Anode Plant Digital Model](https://praful0007.github.io/anode-plant/)
+**[Synthetic Graphite Anode Plant Digital Model](https://praful0007.github.io/anode-plant/)**  
 Interactive plant simulator: flowsheet mass and energy balance from milling to finished anode, a pusher furnace carbonization model with binder volatile release, and a 2D electrical and thermal model of Acheson graphitization.
 
-[Plant Maintenance Digital Model](https://praful0007.github.io/maintenance-model/)
+**[Plant Maintenance Digital Model](https://praful0007.github.io/maintenance-model/)**  
 Interactive simulator of a 10-machine plant: wear and random failures, preventive maintenance, a limited crew and lost output, calibrated to an 800-event maintenance log, with a high-cost risk score for each new work order. [Code and method](https://github.com/Praful0007/Praful0007.github.io/tree/main/maintenance-model)
 
-Graphite Purification Optimization
+**Graphite Purification Optimization**  
 Used statistical process control and Six Sigma methods to improve yield.
 
-Carbon Black Equipment Design
+**Carbon Black Equipment Design**  
 Redesigned the equipment layout and supported commissioning to raise throughput.
 
-Maintenance Scheduling Tool
+**Maintenance Scheduling Tool**  
 Developed and presented a maintenance schedule to reduce downtime.
 
-University Innovation Challenges
+**University Innovation Challenges**  
 Participated in cross-functional projects focused on sustainable engineering solutions.
 
+## 💡 Skills
 
+**Technical Skills:**
 
-💡 Skills
-Technical Skills:
+- Process Optimization
+- Product Design & Commissioning
+- Quality Engineering
+- Statistical Process Control (SPC)
+- ISO & Six Sigma Documentation
 
-Process Optimization
-Product Design & Commissioning
-Quality Engineering
-Statistical Process Control (SPC)
-ISO & Six Sigma Documentation
-Soft Skills:
+**Soft Skills:**
 
-Leadership Adaptability (RCEL frameworks)
-Cross-functional Collaboration
-Technical Communication
-Mentorship & Team Guidance
+- Leadership Adaptability (RCEL frameworks)
+- Cross-functional Collaboration
+- Technical Communication
+- Mentorship & Team Guidance
 
+## 🔗 Contact
 
-🔗 Contact
-
-[GitHub](https://github.com/Praful0007) | [LinkedIn](https://www.linkedin.com/in/prafull-lokhande/)
+[GitHub](https://github.com/Praful0007) · [LinkedIn](https://www.linkedin.com/in/prafull-lokhande/)
