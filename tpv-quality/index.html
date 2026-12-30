@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPV pellet quality simulator</title>
+<meta name="claude:search" content="Interactive digital model of a TPV pellet extrusion line from a Lean Six Sigma project. Watch the filter screen slip out of line, switch on fixes such as a one-page checklist, color markers or a pressure sensor, and see failure rate, savings and a p-chart change. Teal page with an animated extruder.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..750&family=Sofia+Sans+Condensed:wght@600..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101718);--ink:light-dark(#152224,#e8efef);--ink2:light-dark(#52636a,#a3b3b5);--rule:light-dark(#d6dfe0,#2b393b);--soft:light-dark(#eef3f3,#182224);--deep:light-dark(#0e5a60,#0b464b);--mark:light-dark(#0e6a71,#5cc3c9);--melt:#ff9448;--bad:light-dark(#b3224d,#ff86a5);--ok:light-dark(#0b7a43,#58d393)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:"Sofia Sans Condensed","Sofia Sans",sans-serif;font-weight:750;line-height:1.08}
+.s{color:var(--ink2);font-size:15px}a{color:var(--mark)}[hidden]{display:none!important}
+button,select{font:650 16px "Sofia Sans",sans-serif;min-height:46px;padding:0 16px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+:is(button,select,a,input,summary):focus-visible{outline:3px solid var(--melt);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+body{overflow-x:clip}.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}.in>*+*{margin-top:12px}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(27px,3vw,36px)}h3{font-size:21px}p{max-width:70ch}
+.soft{background:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plot{position:relative}.plot svg{display:block;width:100%;height:100%}.plot text{font:14px "Sofia Sans",sans-serif;fill:var(--ink2)}
+table{border-collapse:collapse;width:100%}th,td{padding:9px 6px;border-bottom:1px solid var(--rule);text-align:left;font-variant-numeric:tabular-nums}th{font-weight:600;color:var(--ink2)}
+</style></head><body>
+
+<style>
+.hero{background:var(--deep);color:#fff;padding-bottom:22px}.hero .s{color:#ffffffd0}.hero button,.hero select{background:none;color:#fff;border-color:#fff9}.hero option{color:#152224}.hero #play{background:#fff;color:#152224;border-color:#fff;min-width:92px}
+.top p{margin-top:8px}.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
+#line{display:block;width:100%}#line text{font:600 16px "Sofia Sans",sans-serif;fill:#fff}
+.stat{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.3fr;gap:18px;border-top:2px solid #fff;padding-top:12px}.stat b{display:block;font:750 25px/1.1 "Sofia Sans Condensed",sans-serif}.stat span{font-size:15px}
+#week{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-top:6px;max-width:460px}#week i{height:12px;border-radius:2px;background:#ffffff2e}#week i.p{background:#fff}#week i.f{background:var(--melt)}
+@media(max-width:760px){.stat{grid-template-columns:1fr 1fr}#line text{font-size:19px}}
+</style>
+<section class="band hero"><div class="in">
+<div class="top"><div><h1>TPV pellet quality simulator</h1><p>A filter screen slips out of line and lets impurities through. Watch how often the hourly round catches it before the lab does.</p></div>
+<div class="row"><button id="play">Pause</button><select id="speed" aria-label="Speed"><option value="1">1 hour per second</option><option value="3" selected>3 hours per second</option><option value="16">2 batches per second</option></select></div></div>
+<svg id="line" role="img" aria-label="Extruder with hopper, screw, filter screen, die and pelletizer"></svg>
+<div class="stat"><div><b id="st1"></b><span id="st1b"></span></div><div><b id="st2"></b><span>Filter screen</span></div><div><b id="st3"></b><span id="st3b"></span></div><div><span id="wk"></span><div id="week" role="img" aria-label="Batches this week"></div></div></div>
+</div></section>
+
+<style>
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,60px);margin-top:20px!important}@media(max-width:860px){.plan{grid-template-columns:minmax(0,1fr)}}
+.fix{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--rule);cursor:pointer}.fix input{width:24px;height:24px;margin:0;accent-color:var(--mark)}.fix b{display:block;line-height:1.25}.fix em{font-style:normal;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}.big b{display:block;font:780 clamp(34px,4vw,50px)/1 "Sofia Sans Condensed",sans-serif;color:var(--mark)}.big .miss b{color:var(--bad)}
+.steps{margin-top:22px}.steps div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 56px;gap:10px;align-items:center;padding:5px 0}.steps i{position:relative;display:block;height:20px;background:var(--soft)}.steps u{position:absolute;inset:0 auto 0 0;background:var(--mark)}.steps u+u{background:var(--melt)}.steps i::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:2px solid var(--ink)}.steps b{text-align:right}
+.key i{display:inline-block;width:13px;height:13px;margin:0 5px 0 12px;vertical-align:-1px}.key i:first-child{margin-left:0}
+</style>
+<section class="band"><div class="in">
+<h2 id="find"></h2><p id="findb"></p>
+<div class="plan"><div><h3>Choose the fixes</h3><div id="fixes"></div>
+<div class="row" style="margin-top:14px"><button id="none">As found</button><button id="deck">Project plan</button><button id="full">Everything</button></div></div>
+<div><div class="big" id="big"></div><div class="steps" id="steps"></div><p class="s key"><i style="background:var(--mark)"></i>Screen out of line<i style="background:var(--melt)"></i>Other causes. The vertical line is the 10% target.</p></div></div>
+</div></section>
+
+<section class="band soft"><div class="in">
+<h2>Would the p-chart show it?</h2><p id="pnote"></p>
+<div class="plot" id="chart" style="height:320px"></div>
+<div class="row"><button id="again">Simulate another 12 weeks</button><span class="s">Weeks 1 to 12 are the project's recorded failed batches. Weeks 13 to 24 are projected by this model, not measured.</span></div>
+<p id="alarm"></p>
+</div></section>
+
+<style>.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,60px);margin-top:18px!important}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}.two p+p,.two h3+*{margin-top:8px}label.r{display:block;margin-top:14px}label.r span{display:flex;justify-content:space-between;gap:10px}label.r input{width:100%;min-height:32px;accent-color:var(--mark)}output{font-weight:700}</style>
+<section class="band"><div class="in">
+<h2>What the lab sample misses</h2><p id="hid"></p>
+<div class="two"><div><h3>How sure is this?</h3><p>The project recorded failure rates for high and low compliance, but not what those levels meant. The result depends on it, so test it here.</p>
+<label class="r"><span>Checks done on a low-compliance shift <output id="o-low"></output></span><input type="range" id="low" min="40" max="64" step="2" value="60"></label>
+<label class="r"><span>Cost of one failed batch <output id="o-cost"></output></span><input type="range" id="cost" min="500" max="6000" step="250" value="2500"></label>
+<p class="s" id="range"></p></div>
+<div><h3>Recorded and assumed</h3>
+<p><b>From the project:</b> 40 batches a week, failure rates by shift and compliance, 12 weeks of failed-batch counts, $2,500 per failed batch, the $3,100 rollout cost, the 18-minute round and the hour-2 lab sample.</p>
+<p><b>Assumed:</b> two lines, a high-compliance shift does 95% of checks, a round spots a slipped screen half the time without markers and 90% with them, lab controls remove 30% of other failures, a sensor catches 90% of slips within the hour, and the cost of every fix except the checklist.</p>
+<p><b>Simplified:</b> a slipped screen at sampling always fails the batch, and only the screen drifts over time.</p></div></div>
+<p class="s">Model by Prafull Suresh Lokhande, extending a Lean Six Sigma team project at Rice University. <a href="checklist.html">Open the operator checklist</a> · <a href="https://github.com/Praful0007/Praful0007.github.io/tree/main/tpv-quality">Code and method on GitHub</a></p>
+</div></section>
+
+<script src="engine.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),pc=(v,d=1)=>(v*100).toFixed(d)+'%',usd=v=>'$'+(v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1e3).toLocaleString('en-US')+'k');
+const FX=[['checklist','One-page visual checklist','Every shift does 95% of its checks'],['markers','Color alignment markers','A round spots a slipped screen 90% of the time, up from 50%'],['qr','QR scan at each checkpoint','Checks can only be signed at the machine, so 98% get done'],['lab','Lab sampling controls','Sealed sample bucket and defect reference board'],['sensor','Inline pressure sensor','Not in the project: flags a slip without waiting for a round']];
+let F={checklist:1},seed=3,plant,b,hour=0,playing=true,last=0,done=[],hold=0;
+const A=()=>({low:val('low')/100}),val=i=>+$(i).value,yr=TPV.DECK.batches*52;
+$('fixes').innerHTML=FX.map(f=>`<label class="fix"><input type="checkbox" id="f-${f[0]}"><span><b>${f[1]}</b><span class="s">${f[2]}</span></span><em>$${TPV.COST[f[0]].toLocaleString('en-US')}</em></label>`).join('');
+
+/* The line */
+const NS=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+function drawLine(){
+  const n=innerWidth<760;$('line').setAttribute('viewBox',n?'430 20 560 300':'0 20 1000 300');
+  let screw='';for(let x=150;x<560;x+=34)screw+=`M${x} 212L${x+20} 148`;let mesh='';for(let y=-46;y<=46;y+=9)mesh+=`M-7 ${y}H7`;
+  $('line').innerHTML=`<defs><linearGradient id="st" x2="0" y2="1"><stop stop-color="#e9eff0"/><stop offset=".45" stop-color="#b6c4c6"/><stop offset="1" stop-color="#7f9194"/></linearGradient><clipPath id="bc"><rect x="140" y="146" width="425" height="68"/></clipPath></defs>
+  <path d="M0 292H1000" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+  <g fill="#0a3b40"><path d="M170 230h24v62h-24zM500 230h24v62h-24zM770 236h20v56h-20z"/></g>
+  <rect x="34" y="134" width="88" height="92" rx="8" fill="url(#st)"/><path d="M50 152h56M50 166h56M50 180h56M50 194h56" stroke="#6d8083" stroke-width="4"/>
+  <path d="M150 48H270L230 130H190Z" fill="url(#st)"/><path d="M166 66H254L226 126H194Z" fill="#23383b"/><g fill="#93a5a8">${[[182,76],[200,84],[218,74],[236,82],[196,100],[214,104],[226,92]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6"/>`).join('')}</g>
+  <rect x="122" y="130" width="448" height="100" rx="8" fill="url(#st)"/><rect x="140" y="146" width="425" height="68" fill="#2a2320"/><rect x="140" y="146" width="425" height="68" fill="#ff9448" opacity=".85"/>
+  <g clip-path="url(#bc)"><path id="screw" d="${screw}" stroke="#5a2c12" stroke-width="9" stroke-linecap="round"/></g><path d="M140 180H565" stroke="#5a2c12" stroke-width="13"/>
+  <rect x="570" y="112" width="92" height="136" rx="6" fill="url(#st)"/><rect x="570" y="132" width="92" height="96" fill="#ff9448"/>
+  <g id="spec"></g>
+  <g id="mk" opacity="0"><rect x="596" y="100" width="40" height="12" fill="#1fa35c"/><rect x="576" y="100" width="20" height="12" fill="#b3224d"/><rect x="636" y="100" width="20" height="12" fill="#b3224d"/></g>
+  <g id="scr" style="transition:transform .3s;transform-origin:616px 180px"><g transform="translate(616 180)"><rect x="-9" y="-66" width="18" height="132" rx="3" fill="#152224"/><path d="${mesh}" stroke="#cfe0e2" stroke-width="3"/><path d="M0 -66V-82" stroke="#152224" stroke-width="6"/></g></g>
+  <path d="M662 128L742 158V202L662 232Z" fill="url(#st)"/><path d="M662 146L742 170V190L662 214Z" fill="#ff9448"/><rect x="742" y="173" width="52" height="14" fill="#6b3a1c"/>
+  <circle cx="808" cy="180" r="34" fill="url(#st)"/><g id="cut"><path d="M808 150V210M778 180H838" stroke="#152224" stroke-width="8"/></g><path d="M822 210h36l22 28h-46z" fill="#93a5a8"/>
+  <g id="pel"></g><path d="M838 238H930L920 292H848Z" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="4"/>
+  <g id="gauge" opacity="0"><circle cx="694" cy="92" r="24" fill="#fff"/><path d="M694 116V138" stroke="#fff" stroke-width="6"/><path id="ndl" d="M694 92V74" stroke="#b3224d" stroke-width="5" stroke-linecap="round" style="transition:transform .3s;transform-origin:694px 92px"/></g>
+  ${NS(210,40,'Hopper')}${NS(350,122,'Barrel and screw')}${NS(616,268,'Filter screen')}${NS(716,252,'Die')}${NS(808,136,'Pelletizer')}${NS(884,314,'Pellets')}`;
+  $('mk').setAttribute('opacity',F.markers?1:0);$('gauge').setAttribute('opacity',F.sensor?1:0);
+}
+const PT=Array.from({length:22},(_,i)=>({p:i/22,y:Math.sin(i*7.3)*30,c:i%3===0})),PL=Array.from({length:16},(_,i)=>({p:i/16,x:Math.sin(i*5.1)*26,c:i%4===0}));
+let clock=0;
+function parts(bad){
+  $('spec').innerHTML=PT.map(q=>{const x=575+((q.p+clock*.5)%1)*170,pre=x<612;return q.c&&(pre||bad)?`<circle cx="${x}" cy="${180+q.y*(x>662?1-(x-662)/110:1)}" r="5" fill="#152224"/>`:''}).join('');
+  $('pel').innerHTML=PL.map(q=>{const t=(q.p+clock*.9)%1;return`<ellipse cx="${862+q.x*(.4+t*.6)}" cy="${222+t*62}" rx="6" ry="5" fill="${q.c&&bad?'#ff9448':'#152224'}" stroke="#fff" stroke-width="1"/>`}).join('');
+  $('screw').setAttribute('transform',`translate(${(clock*40)%34-34} 0)`);$('cut').setAttribute('transform',`rotate(${clock*220%360} 808 180)`);
+}
+const nextBatch=()=>{b=plant.next();hour=0;hold=0};
+function show(){
+  const h=b.hours[Math.min(7,Math.floor(hour))],over=hour>=8,bad=h.askew&&!(h.caught&&hour%1>.6);
+  $('scr').style.transform=bad?'rotate(17deg)':'none';if($('ndl'))$('ndl').style.transform=bad?'rotate(-80deg)':'rotate(30deg)';
+  $('st1').textContent=`Shift ${b.shift+1}, hour ${h.h} of 8`;$('st1b').textContent=h.caught&&hour%1>.6?(h.by==='round'?'Round found the slip and fixed it':'Sensor flagged the slip'):h.round?'Hourly round done'+(h.askew?', slip not noticed':''):'Hourly round missed';
+  $('st2').textContent=bad?'Slipped':'In line';$('st2').style.color=bad?'var(--melt)':'';
+  const lab=hour>=2;$('st3').textContent=!lab?'Waiting':b.fail?'Failed':'Passed';$('st3').style.color=lab&&b.fail?'var(--melt)':'';$('st3b').textContent=lab?`Lab: ${b.defects.toFixed(1)} defects per strip, limit 10`:'Lab sample is taken in hour 2';
+  return[over,bad];
+}
+function tally(){const w=done.length%40||(done.length?40:0),L=done.slice(done.length-w),f=L.filter(x=>x).length;$('week').innerHTML=Array.from({length:40},(_,i)=>`<i class="${i<w?(L[i]?'f':'p'):''}"></i>`).join('');$('wk').textContent=`This week: ${f} of ${w} batches failed`}
+function tick(now){
+  const dt=Math.min(.06,(now-last)/1000);last=now;
+  if(playing){const sp=val('speed');clock+=dt*Math.min(3,.6+sp*.2);hour+=dt*sp;if(hour>=8){done.push(b.fail);if(done.length>400)done=done.slice(-40);tally();nextBatch()}const r=show();parts(r[1])}
+  requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+
+/* The plan */
+const words=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function plan(){
+  const as=A(),P=TPV.fit(as),base=TPV.expected({},as,P),e=TPV.expected(F,as,P),cost=val('cost'),save=(base.fail-e.fail)*yr*cost,sp=TPV.spend(F),n=Object.keys(F).filter(k=>F[k]),hit=e.fail<.1,wk=TPV.weeksToProve(base.fail,e.fail,40);
+  const only=TPV.expected({checklist:1},as,P);
+  $('find').textContent=!n.length?`As found, ${pc(base.fail)} of batches fail`:n.length===1&&F.checklist?`Doing the checks is not enough: ${pc(e.fail)} still fail`:hit?`This plan gets under 10%, to ${pc(e.fail)}`:`This plan reaches ${pc(e.fail)}, short of the 10% target`;
+  $('findb').textContent=`Even when shifts complete 95% of their rounds, ${pc(only.fail)} of batches fail. A round has to be done, and it has to spot the problem.`;
+  $('big').innerHTML=[[pc(e.fail),'batches failed, projected',!hit],[usd(Math.max(0,save)),'saved per year, before costs'],[sp&&save>0?(sp/(save/52)<1?'Under 1 week':Math.ceil(sp/(save/52))+' weeks'):'$0',sp?'to pay back $'+sp.toLocaleString('en-US'):'spent so far'],[Math.round(TPV.roundMinutes(F))+' min','per round, 18 as found']].map(q=>`<div class="${q[2]?'miss':''}"><b>${q[0]}</b><span>${q[1]}</span></div>`).join('');
+  let g={};const rows=[['As found',base]];for(const f of FX)if(F[f[0]]){g={...g,[f[0]]:1};rows.push(['+ '+{checklist:'Checklist',markers:'Color markers',qr:'QR scans',lab:'Lab controls',sensor:'Pressure sensor'}[f[0]],TPV.expected(g,as,P)])}
+  $('steps').innerHTML=rows.map(([k,x])=>`<div><span>${k}</span><i><u style="width:${x.screen*500}%"></u><u style="left:${x.screen*500}%;width:${x.other*500}%"></u></i><b>${pc(x.fail)}</b></div>`).join('');
+  $('hid').textContent=`The lab samples pellets in hour 2 of an eight-hour batch. In this model, about ${Math.round(e.hidden*100)} in 100 batches pass and then have the screen slip later in the shift, for at least part of an hour. No failure rate shows them. A second sample near the end of the batch would catch more of these, and would be worth trying before trusting a lower failure rate.`;
+  $('pnote').textContent=!n.length||wk===Infinity?'Choose at least one fix to compare before and after.':wk>52?`Probably not. The change is so small that proving it would take about ${wk} weeks of data before and after.`:`Give it time. To confirm this change, you would need about ${wk} weeks of data before and ${wk} weeks after, at 40 batches a week.`;
+  const alt=[.4,.5,.6,.64].map(l=>TPV.expected({checklist:1,markers:1,qr:1},{low:l}).fail);
+  $('range').textContent=`Across this slider's range, the project plan (checklist, markers and QR scans) lands between ${pc(Math.min(...alt))} and ${pc(Math.max(...alt))}. So it may or may not reach 10%, which is a good reason to pilot it first.`;
+  $('o-low').textContent=val('low')+'%';$('o-cost').textContent='$'+cost.toLocaleString('en-US');
+  FX.forEach(f=>$('f-'+f[0]).checked=!!F[f[0]]);
+}
+let W=[];
+function chart(){
+  const el=$('chart'),w=el.clientWidth,h=el.clientHeight,D=[...TPV.DECK.failed,...W],n=D.length,X=i=>44+(i+.5)/n*(w-60),Y=v=>14+(.36-v)/.36*(h-52);if(w<50)return;
+  const p1=TPV.DECK.failed.reduce((a,x)=>a+x)/480,p2=W.reduce((a,x)=>a+x,0)/480,seg=(p,a,b,nm)=>{const L=TPV.limits(p,40),x1=X(a)-5,x2=X(b)+5,ln=(v,c,d)=>`<path d="M${x1} ${Y(v)}H${x2}" stroke="${c}" stroke-width="2" ${d?'stroke-dasharray="6 5"':''}/>`;return ln(p,'var(--mark)')+ln(L.ucl,'var(--bad)',1)+`<text x="${x1}" y="${Y(L.ucl)-7}">Upper limit ${pc(L.ucl)}</text>`};
+  el.innerHTML=`<svg role="img" aria-label="p-chart of weekly failure rate, 12 recorded weeks then 12 projected weeks">${[0,.1,.2,.3].map(v=>`<path d="M40 ${Y(v)}H${w}" stroke="var(--rule)"/><text x="34" y="${Y(v)+5}" text-anchor="end">${v*100}%</text>`).join('')}<path d="M${(X(11)+X(12))/2} 6V${h-36}" stroke="var(--ink2)" stroke-dasharray="3 4"/>
+  <path d="M${D.slice(0,12).map((v,i)=>X(i)+' '+Y(v/40)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M${D.slice(12).map((v,i)=>X(i+12)+' '+Y(v/40)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 4"/>${seg(p1,0,11)}${seg(p2,12,23)}
+  ${D.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v/40)}" r="5" fill="${i<12?'var(--ink)':'var(--soft)'}" stroke="var(--ink)" stroke-width="2"><title>Week ${i+1}: ${v} of 40 failed</title></circle>`).join('')}<text x="${X(5.5)}" y="${h-8}" text-anchor="middle">${w<560?'Recorded':'Recorded: average'} ${pc(p1)}</text><text x="${X(17.5)}" y="${h-8}" text-anchor="middle">${w<560?'Projected':'Projected: average'} ${pc(p2)}</text></svg>`;
+  const L=TPV.limits(p2,40),o=W.map((v,i)=>v/40>L.ucl?i+13:0).filter(Boolean),t=W.map((v,i)=>v/40>=.1?1:0).reduce((a,x)=>a+x,0);
+  $('alarm').innerHTML=o.length?`<b>Week ${words(o.map(String))} is above the limit.</b> Response plan: stop and inspect the batch, check checklist, screen and contamination, fix the cause, then record it.`:`<b>No week is above its limit</b>, yet ${t} of the 12 projected weeks are still at 10% or more. With 40 batches a week, single weeks bounce around, so judge the average.`;
+}
+function sim(){W=TPV.weeks(F,A(),12,seed*37+1);chart()}
+function reset(){plant=TPV.plant(F,A(),seed*101+7);done=[];tally();nextBatch();$('mk').setAttribute('opacity',F.markers?1:0);$('gauge').setAttribute('opacity',F.sensor?1:0);show();parts(false)}
+const all=()=>{plan();sim();reset()},setF=o=>{F=o;all()};
+FX.forEach(f=>$('f-'+f[0]).onchange=e=>{F={...F,[f[0]]:e.target.checked?1:0};all()});
+$('none').onclick=()=>setF({});$('deck').onclick=()=>setF({checklist:1,markers:1,qr:1});$('full').onclick=()=>setF({checklist:1,markers:1,qr:1,lab:1,sensor:1});
+$('again').onclick=()=>{seed++;sim()};$('low').oninput=all;$('cost').oninput=plan;
+let ww=innerWidth;const ro=new ResizeObserver(()=>{if(ww!==innerWidth){ww=innerWidth;drawLine();parts(show()[1]);chart()}});ro.observe(document.body);
+drawLine();all();document.fonts?.ready.then(chart);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;$('play').textContent='Play'}
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({F,low:$('low').value,cost:$('cost').value,seed}));hot?.ready?.(d=>{if(d?.F){F=d.F;$('low').value=d.low;$('cost').value=d.cost;seed=d.seed;all()}});
+requestAnimationFrame(t=>{last=t;tick(t)});
+}
+</script></body></html>

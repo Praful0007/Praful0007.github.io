@@ -21,6 +21,9 @@ Interactive simulator of a 10-machine plant: wear and random failures, preventiv
 **[Racquet Buddy Digital Model](https://praful0007.github.io/racquet-buddy/)**  
 Interactive physics and sensor model of a smart racquet coach for tennis and badminton. It simulates the hit, estimates it from virtual sensor data, gives a coaching cue, and tests which hardware could meet the accuracy target. [Code and method](https://github.com/Praful0007/Praful0007.github.io/tree/main/racquet-buddy)
 
+**[TPV Pellet Quality Simulator](https://praful0007.github.io/tpv-quality/)**  
+Digital model of an extrusion line, extending a Lean Six Sigma team project. It tests which fixes would bring batch failures under 10%, with a live p-chart and a [phone checklist](https://praful0007.github.io/tpv-quality/checklist.html) for operators. [Code and method](https://github.com/Praful0007/Praful0007.github.io/tree/main/tpv-quality)
+
 **Graphite Purification Optimization**  
 Used statistical process control and Six Sigma methods to improve yield.
 
